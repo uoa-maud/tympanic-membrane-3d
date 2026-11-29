@@ -63,6 +63,19 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
 .chip{font:inherit;font-size:14px;min-height:36px;padding:0 11px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-current=true]{border-color:var(--hi);background:color-mix(in srgb,var(--hi) 18%,var(--card))}
 .note{font-size:13px;color:var(--mute);margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.btn:focus-visible,#about button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#about{width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+#about::backdrop{background:rgba(0,0,0,.6)}
+#about .in{padding:20px 24px 24px}
+#about .top{display:flex;justify-content:space-between;align-items:start;gap:12px}
+#about h2{font-size:22px;line-height:1.15;margin:0;font-weight:600}
+#about h3{margin:20px 0 8px}
+#about p,#about li{font-size:15px}
+#about p{margin:0 0 10px}
+#about ol{margin:0;padding-left:1.4em;display:grid;gap:6px}
+#about li{color:var(--ink)}#about li span{color:var(--mute)}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);height:auto}.stage{height:62vh;min-height:380px;border-radius:0}aside{overflow:visible}}
 @media(max-width:600px){header{padding:12px 14px}.views button{padding:0 10px;font-size:13px}.legend{top:auto;bottom:34px;font-size:12px}}
 </style>
@@ -74,8 +87,12 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
     <h1>The tympanic membrane in 3D</h1>
     <p class="sub">Ear canal, eardrum and middle ear · adult, approximate scale in mm · tap any part</p>
   </div>
-  <div class="seg" id="ear" role="group" aria-label="Which ear">
-    <button data-ear="1" aria-pressed="true">Right ear</button><button data-ear="-1" aria-pressed="false">Left ear</button>
+  <div class="tools">
+    <div class="seg" id="ear" role="group" aria-label="Which ear">
+      <button data-ear="1" aria-pressed="true">Right ear</button><button data-ear="-1" aria-pressed="false">Left ear</button>
+    </div>
+    <button class="btn" id="share" title="Copy a link to exactly this view: ear, condition, grade, what is shown, selected part and camera angle">Copy link</button>
+    <button class="btn" id="aboutBtn" aria-haspopup="dialog">About</button>
   </div>
 </header>
 <main>
@@ -144,6 +161,34 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
     <p class="note">Geometry is a hand-built teaching approximation from standard anatomical descriptions, not a scan. Colours are idealised.</p>
   </aside>
 </main>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="in">
+    <div class="top"><h2 id="aboutTitle">About this model</h2><button class="btn" id="aboutClose">Close</button></div>
+    <p style="margin-top:12px">An interactive model of the ear canal, tympanic membrane and middle ear, made for teaching in the University of Auckland Master of Audiology programme. It is a teaching aid, not a diagnostic reference.</p>
+    <h3>How it was made</h3>
+    <p>The geometry is hand-built from standard anatomical descriptions, not from a scan. Sizes are roughly to scale in millimetres for an adult ear. The drum layers are drawn far thicker than they really are (about 0.05–0.1 mm) so you can see them, and colours are idealised. Conditions show typical textbook appearances; real ears vary a lot.</p>
+    <h3>Sharing a view</h3>
+    <p>“Copy link” copies a link that reopens exactly what you see: the ear, view, condition and grade, which parts are shown, the selected structure, the drum opacity and layer spacing, and the camera angle. The address bar also updates as you go, so you can bookmark a view or paste it into lecture slides.</p>
+    <h3>References</h3>
+    <p class="note" style="margin-bottom:10px">Key sources for the anatomy, grading scales and audiology points in the notes.</p>
+    <ol>
+      <li>Standring S, ed. <i>Gray’s Anatomy: The Anatomical Basis of Clinical Practice</i>. 42nd ed. <span>Elsevier; 2020.</span></li>
+      <li>Gulya AJ, Minor LB, Poe DS, eds. <i>Glasscock–Shambaugh Surgery of the Ear</i>. 6th ed. <span>People’s Medical Publishing House; 2010.</span></li>
+      <li>Lim DJ. Structure and function of the tympanic membrane: a review. <span><i>Acta Otorhinolaryngol Belg</i>. 1995;49(2):101–115.</span></li>
+      <li>Sadé J, Berco E. Atelectasis and secretory otitis media. <span><i>Ann Otol Rhinol Laryngol</i>. 1976;85(2 Suppl 25 Pt 2):66–72.</span> (Sadé grading of pars tensa retraction)</li>
+      <li>Tos M, Poulsen G. Attic retractions following secretory otitis. <span><i>Acta Otolaryngol</i>. 1980;89(5–6):479–486.</span> (Tos grading of attic retraction)</li>
+      <li>Mehta RP, Rosowski JJ, Voss SE, O’Neil E, Merchant SN. Determinants of hearing loss in perforations of the tympanic membrane. <span><i>Otol Neurotol</i>. 2006;27(2):136–143.</span></li>
+      <li>Merchant SN, Ravicz ME, Puria S, et al. Analysis of middle ear mechanics and application to diseased and reconstructed ears. <span><i>Am J Otol</i>. 1997;18(2):139–154.</span></li>
+      <li>Jerger J. Clinical experience with impedance audiometry. <span><i>Arch Otolaryngol</i>. 1970;92(4):311–324.</span> (tympanogram types)</li>
+      <li>Carhart R. Clinical application of bone conduction audiometry. <span><i>Arch Otolaryngol</i>. 1950;51(6):798–808.</span> (Carhart notch)</li>
+      <li>Lieberthal AS, Carroll AE, Chonmaitree T, et al. The diagnosis and management of acute otitis media. <span><i>Pediatrics</i>. 2013;131(3):e964–e999.</span></li>
+      <li>Rosenfeld RM, Shin JJ, Schwartz SR, et al. Clinical practice guideline: otitis media with effusion (update). <span><i>Otolaryngol Head Neck Surg</i>. 2016;154(1 Suppl):S1–S41.</span></li>
+      <li>National Institute for Health and Care Excellence. <i>Otitis media with effusion in under 12s: surgery</i> (CG60). <span>NICE; 2008.</span></li>
+      <li>Levenson MJ, Michaels L, Parisier SC. Congenital cholesteatomas of the middle ear in children: origin and management. <span><i>Otolaryngol Clin North Am</i>. 1989;22(5):941–954.</span></li>
+      <li>Katz J, Chasin M, English K, Hood LJ, Tillery KL, eds. <i>Handbook of Clinical Audiology</i>. 7th ed. <span>Wolters Kluwer; 2015.</span></li>
+    </ol>
+  </div>
+</dialog>
 
 <script type="module">
 import * as THREE from 'three';
@@ -755,11 +800,14 @@ function applyVis(){
   layerMeshes.epidermis.position.z=state.gap;layerMeshes.mucosa.position.z=-state.gap;
   $('#legend').hidden=!state.regions;
   for(const id of['t-labels','t-regions','t-layers','t-canal','t-cut','t-oss','t-ossd','t-walls'])$('#'+id).checked=state[id.slice(2)];
+  syncURL();
 }
 $('#legend').innerHTML=Object.keys(REGC).map(k=>`<div><i style="background:rgb(${REGC[k].map(v=>Math.round(v*255)).join(',')})"></i>${REGN[k]}</div>`).join('')+'<div><i style="background:#f2f2ec"></i>Malleus handle &amp; umbo</div>';
 for(const id of['t-labels','t-regions','t-layers','t-canal','t-cut','t-oss','t-ossd','t-walls'])$('#'+id).addEventListener('change',e=>{state[id.slice(2)]=e.target.checked;if(id==='t-regions')paintTM();if(id==='t-layers'&&e.target.checked&&!state.sel)select('lamina_propria');applyVis();});
-$('#r-op').addEventListener('input',e=>{tmMat.opacity=+e.target.value;$('#o-op').textContent=Math.round(e.target.value*100)+'%';});
-$('#r-gap').addEventListener('input',e=>{state.gap=+e.target.value;$('#o-gap').textContent=state.gap.toFixed(1)+' mm';applyVis();});
+function setOpacity(v){tmMat.opacity=v;$('#r-op').value=v;$('#o-op').textContent=Math.round(v*100)+'%';}
+function setGap(v){state.gap=v;$('#r-gap').value=v;$('#o-gap').textContent=v.toFixed(1)+' mm';}
+$('#r-op').addEventListener('input',e=>{setOpacity(+e.target.value);syncURL();});
+$('#r-gap').addEventListener('input',e=>{setGap(+e.target.value);applyVis();});
 $('#cond').addEventListener('change',e=>{state.cond=e.target.value;const c=CONDS[state.cond];$('#gradeRow').hidden=!c.g;state.sel=null;clearHi();applyCondition();
   if(state.cond!=='normal'&&state.view==='overview')setView('scope');showInfo(state.cond==='normal'?'tm_overview':state.cond);});
 $('#r-grade').addEventListener('input',e=>{state.grade=+e.target.value;$('#o-grade').textContent=ROMAN[state.grade-1];applyCondition();showInfo(state.cond);});
@@ -789,6 +837,7 @@ function select(id){
   paintTM();paintCav();paintCanal();
   document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-current',b.dataset.id===state.sel));
   LABELS.forEach(L=>L.el.classList.toggle('on',L.id===state.sel));
+  syncURL();
 }
 
 // picking
@@ -831,8 +880,8 @@ function setView(v){
   camera.updateProjectionMatrix();applyVis();layoutScope();
 }
 $('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v);});
-$('#ear').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.ear=+b.dataset.ear;document.querySelectorAll('#ear button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  root.scale.x=state.ear;updateCuts();setView(state.view);showInfo(state.sel||(state.cond!=='normal'?state.cond:'tm_overview'));});
+function setEar(e){state.ear=e;document.querySelectorAll('#ear button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.ear===e));root.scale.x=e;updateCuts();}
+$('#ear').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setEar(+b.dataset.ear);setView(state.view);showInfo(state.sel||(state.cond!=='normal'?state.cond:'tm_overview'));});
 
 // resize + loop
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();layoutScope();}
@@ -856,7 +905,49 @@ function updateLabels(){
     placed.push([x-5,y-11,x-5+L.w,y-11+L.h]);if(L.id==='cond')condBox=placed[placed.length-1];
   }
 }
-updateCuts();applyCondition();paintCav();paintCanal();showInfo('tm_overview');setView('overview');resize();
+/* ---------------- shareable links: the whole view lives in the URL hash ---------------- */
+const SHOW=['labels','regions','layers','canal','cut','oss','ossd','walls'],VIEWS=['overview','scope','medial'];
+let ready=false,lastHash='',syncT=0;
+const r2=v=>Math.round(v*100)/100;
+function stateHash(){
+  const q=[['ear',state.ear>0?'R':'L'],['view',state.view]];
+  if(state.cond!=='normal')q.push(['cond',state.cond]);
+  if(CONDS[state.cond].g)q.push(['grade',state.grade]);
+  q.push(['show',SHOW.filter(k=>state[k]).join(',')]);
+  if(state.sel)q.push(['sel',state.sel]);
+  if(Math.abs(tmMat.opacity-0.8)>0.004)q.push(['op',r2(tmMat.opacity)]);
+  if(Math.abs(state.gap-1.1)>0.01)q.push(['gap',r2(state.gap)]);
+  q.push(['cam',[...camera.position.toArray(),...controls.target.toArray()].map(r2).join(',')]);
+  return q.map(([k,v])=>k+'='+encodeURIComponent(v).replace(/%2C/g,',')).join('&');
+}
+function writeURL(){clearTimeout(syncT);lastHash=stateHash();try{history.replaceState(null,'','#'+lastHash);}catch(e){}}
+function syncURL(){if(!ready)return;clearTimeout(syncT);syncT=setTimeout(writeURL,300);}
+function restore(hash){
+  const p=new URLSearchParams(hash.replace(/^#/,'')),num=(k,lo,hi,d)=>{const v=parseFloat(p.get(k));return Number.isFinite(v)&&v>=lo&&v<=hi?v:d;};
+  ready=false;
+  setEar(p.get('ear')==='L'?-1:1);
+  state.cond=CONDS[p.get('cond')]?p.get('cond'):'normal';$('#cond').value=state.cond;$('#gradeRow').hidden=!CONDS[state.cond].g;
+  state.grade=Math.round(num('grade',1,4,2));$('#r-grade').value=state.grade;$('#o-grade').textContent=ROMAN[state.grade-1];
+  setOpacity(num('op',0.15,1,0.8));setGap(num('gap',0,2,1.1));
+  state.sel=null;clearHi();applyCondition();
+  setView(VIEWS.includes(p.get('view'))?p.get('view'):'overview');
+  if(p.has('show')){const on=p.get('show').split(',');for(const k of SHOW)state[k]=on.includes(k);}
+  applyVis();
+  const cam=(p.get('cam')||'').split(',').map(Number);
+  if(cam.length===6&&cam.every(Number.isFinite)){camera.position.set(cam[0],cam[1],cam[2]);controls.target.set(cam[3],cam[4],cam[5]);controls.update();}
+  const sel=p.get('sel');select(INFO[sel]?sel:null);
+  lastHash=hash.replace(/^#/,'');ready=true;
+}
+controls.addEventListener('change',syncURL);
+addEventListener('hashchange',()=>{if(location.hash.slice(1)!==lastHash)restore(location.hash);});
+$('#share').addEventListener('click',async()=>{writeURL();const b=$('#share'),url=location.href;
+  try{await navigator.clipboard.writeText(url);b.textContent='Link copied';}catch(e){window.prompt('Copy this link:',url);}
+  setTimeout(()=>{b.textContent='Copy link';},2000);});
+const about=$('#about');
+$('#aboutBtn').addEventListener('click',()=>about.showModal());
+$('#aboutClose').addEventListener('click',()=>about.close());
+about.addEventListener('click',e=>{if(e.target===about)about.close();});
+paintCav();paintCanal();restore(location.hash);resize();
 renderer.setAnimationLoop(t=>{controls.update();
   const k=1+0.035*Math.max(0,Math.sin(t/1000*7.5))**3;for(const m of pulse)m.scale.copy(m.userData.s0).multiplyScalar(k);
   renderer.render(scene,camera);updateLabels();});
