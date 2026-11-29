@@ -238,7 +238,7 @@ promontory:{g:G3,t:'Promontory',b:['The bulge on the medial wall formed by the b
 facial_nerve:{g:G3,t:'Facial nerve',b:['It reaches the middle ear at the geniculate ganglion (the swelling at its front end), which lies just above and in front of the cochleariform process — close to the tensor tympani, but not connected to it. Its tympanic segment runs back in a bony canal along the medial wall just above the oval window, then turns down behind the middle ear as the mastoid segment, giving off the stapedius nerve and chorda tympani.','Clinical: the bone over the tympanic segment is often thin or dehiscent — a surgical hazard.']},
 chorda_tympani:{g:G3,t:'Chorda tympani',b:['A branch of the facial nerve carrying taste from the front two-thirds of the tongue (and secretomotor fibres to the submandibular and sublingual glands). It enters from the posterior wall, crosses the upper middle ear between the malleus handle and the long process of the incus, and leaves anteriorly through the petrotympanic fissure.','Clinical: sometimes visible through the posterosuperior drum; at risk in middle-ear surgery, causing altered taste.']},
 tensor_tympani:{g:G3,t:'Tensor tympani',b:['A muscle in a bony canal above the Eustachian tube. Its tendon turns laterally around the cochleariform process to insert on the neck and upper handle of the malleus. Supplied by the mandibular nerve (V3).','In humans it isn’t thought to contribute much to the clinically measured acoustic reflex, which is mainly stapedial.']},
-stapedius:{g:G3,t:'Stapedius',b:['Arises within the pyramidal eminence on the posterior wall; its tendon inserts on the neck of the stapes. Supplied by the facial nerve.','Clinical: its contraction is the acoustic reflex measured in immittance testing — absent with facial nerve lesions above the stapedius branch, stapes fixation, or a significant conductive loss in the probe ear.']},
+stapedius:{g:G3,t:'Stapedius',b:['The smallest skeletal muscle in the body. Its belly lies in a bony canal in the posterior wall, beside the descending facial nerve; its tendon emerges from the tip of the pyramidal eminence and inserts on the neck of the stapes. Supplied by the facial nerve.','Clinical: its contraction is the acoustic reflex measured in immittance testing — absent with facial nerve lesions above the stapedius branch, stapes fixation, or a significant conductive loss in the probe ear.']},
 eustachian:{g:G3,t:'Eustachian tube',b:['Runs from the anterior wall of the middle ear (the protympanum) to the nasopharynx: about 35 mm in adults. The third nearest the middle ear is bony; the two-thirds nearest the nasopharynx are cartilaginous. It opens on swallowing and yawning to equalise pressure and drain the middle ear.','Clinical: in young children it is shorter, more horizontal and floppier — part of why otitis media with effusion is so common.']},
 aditus:{g:G3,t:'Aditus ad antrum',b:['The opening from the back of the attic into the mastoid antrum — the route by which middle-ear disease spreads to the mastoid air cells.']},
 malleus_head:{g:G4,t:'Head of malleus',b:['The rounded upper end of the malleus, sitting in the attic. Its back surface carries a saddle-shaped facet for the body of the incus (the incudomalleolar joint), and the superior malleal ligament tethers it to the tegmen.','Clinical: hidden behind the scutum on otoscopy. Attic cholesteatoma often wraps around the head and incus body, and bony fixation of the head in the anterior attic is a cause of conductive loss.']},
@@ -324,6 +324,33 @@ const mucosaTex=canvasTex(1024,512,(g,w,h)=>{
   for(let i=0;i<70;i++)vessel(Math.random()*w,Math.random()*h,Math.random()*6.3,40+Math.random()*60,0.9+Math.random()*1.1);
   for(let i=0;i<45;i++)vessel(w*0.5+(Math.random()-0.5)*220,h*0.55+(Math.random()-0.5)*160,Math.random()*6.3,30+Math.random()*40,0.7+Math.random()*0.9);
 });
+
+/* muscle and tendon textures: on a tube, u runs along its length and v around it, so fibres are drawn as horizontal lines */
+function fibreTex(draw){
+  const W=512,H=256,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');draw(g,W,H);
+  const im=g.getImageData(0,0,W,H),b=document.createElement('canvas');b.width=W;b.height=H;const bg=b.getContext('2d'),bi=bg.createImageData(W,H);
+  for(let i=0;i<im.data.length;i+=4){bi.data[i]=bi.data[i+1]=bi.data[i+2]=0.3*im.data[i]+0.55*im.data[i+1]+0.15*im.data[i+2];bi.data[i+3]=255;}bg.putImageData(bi,0,0);
+  const mk=(cv,srgb)=>{const t=new THREE.CanvasTexture(cv);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;};
+  return{map:mk(c,true),bump:mk(b,false)};
+}
+const fibreLines=(g,w,h,n,dark,light,len)=>{for(let i=0;i<n;i++){const y=Math.random()*h,x=Math.random()*w,l=len[0]+Math.random()*len[1],dy=(Math.random()-0.5)*1.5;
+  g.strokeStyle=Math.random()<0.5?`rgba(${dark},${0.12+Math.random()*0.25})`:`rgba(${light},${0.1+Math.random()*0.2})`;g.lineWidth=0.5+Math.random()*0.8;
+  for(const o of[0,-w]){g.beginPath();g.moveTo(x+o,y);g.lineTo(x+o+l,y+dy);g.stroke();}}};
+const muscleTex=fibreTex((g,w,h)=>{ // red fibres bundled into fascicles, pale connective tissue (perimysium) between them
+  g.fillStyle='rgb(166,58,56)';g.fillRect(0,0,w,h);
+  for(let y=0;y<h;){const bh=12+Math.random()*16,k=0.82+Math.random()*0.32;g.fillStyle=`rgb(${166*k|0},${58*k|0},${56*k|0})`;g.fillRect(0,y,w,bh);
+    g.fillStyle='rgba(236,196,182,0.6)';g.fillRect(0,y,w,1.3);y+=bh;}
+  fibreLines(g,w,h,1100,'95,18,22','236,140,128',[60,260]);
+  const gr=g.createLinearGradient(0,0,w*0.1,0);gr.addColorStop(0,'rgba(238,232,220,1)');gr.addColorStop(1,'rgba(238,232,220,0)');g.fillStyle=gr;g.fillRect(0,0,w*0.1,h); // muscle–tendon junction at the tube's start
+});
+const tendonTex=fibreTex((g,w,h)=>{ // glistening white collagen with the fine waviness (crimp) that gives tendons their banded sheen
+  g.fillStyle='rgb(247,245,239)';g.fillRect(0,0,w,h);
+  const N=14;for(let k=0;k<N;k++){const cx=(k+0.5)*w/N;for(const[off,col,lw]of[[0,'rgba(255,255,255,0.8)',4],[6,'rgba(190,186,176,0.18)',3]]){
+    g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(let y=0;y<=h;y+=8){const x=cx+off+((y/8)%2?3:-3);y?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}}
+  fibreLines(g,w,h,900,'175,170,160','255,255,255',[80,300]);
+});
+const muscleMat=()=>new THREE.MeshPhysicalMaterial({color:0xffffff,map:muscleTex.map,bumpMap:muscleTex.bump,bumpScale:1.2,roughness:0.5,clearcoat:0.35,clearcoatRoughness:0.35});
+const tendonMat=()=>new THREE.MeshPhysicalMaterial({color:0xffffff,map:tendonTex.map,bumpMap:tendonTex.bump,bumpScale:0.25,roughness:0.25,clearcoat:0.8,clearcoatRoughness:0.15,sheen:0.6,sheenColor:new THREE.Color(0xffffff)});
 
 /* hole (perforation) shader patch */
 function holeify(mat){
@@ -543,12 +570,14 @@ const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar
   const fp=part(tag(new THREE.Mesh(fpg,sm),'stapes'),'footplate');fp.position.set(-1.9,1.5,fpz);ossGroup.add(fp);
   ossGroup.add(tag(tube([[-4.8,2.6,-1.5],[-3.2,3.1,-1.3],[-1.75,3.35,-1.25],[0.4,3.5,-1.05],[2.4,3.7,-1.2],[4.4,3.9,-1.6]],0.11,std(0xf2d45c,{roughness:0.4}),60),'chorda_tympani'));
   const cz=wallZ(1.4,2.55);
-  mInner.add(part(tag(tube([[1.4,2.55,cz+0.3],[0.9,3.0,-1.7],[0.42,3.35,-0.75]],0.12,std(0xf4f0e6),24),'tensor_tympani'),'tt_tendon'));
-  ossGroup.add(tag(taper([[1.4,2.6,cz+0.2],[4,3.2,-4.4],[6.5,3.4,-5.0]],0.3,0.55,std(0xb85a55,{roughness:0.5}),30),'tensor_tympani'));
+  mInner.add(part(tag(tube([[1.4,2.55,cz+0.3],[0.9,3.0,-1.7],[0.42,3.35,-0.75]],0.12,tendonMat(),24),'tensor_tympani'),'tt_tendon'));
+  ossGroup.add(tag(taper([[1.4,2.6,cz+0.2],[4,3.2,-4.4],[6.5,3.4,-5.0]],0.3,0.55,muscleMat(),30),'tensor_tympani'));
   ossGroup.add(part(tag(blob([1.4,2.55,cz+0.25],0.3,null,bone(0xe8dccb)),'tensor_tympani'),'cochleariform'));
   const pz=wallZ(-3.5,1.7);
   const pe=part(tag(new THREE.Mesh(new THREE.ConeGeometry(0.5,1.2,20),bone(0xe8dccb)),'stapedius'),'pyramidal');pe.position.set(-3.6,1.65,pz+0.1);pe.rotation.z=-Math.PI/2;ossGroup.add(pe);
-  ossGroup.add(part(tag(tube([[-3.0,1.65,pz+0.2],[-2.5,1.55,-3.0],[-1.95,1.47,-2.75]],0.09,std(0xf4f0e6),16),'stapedius'),'stapedius_tendon'));
+  ossGroup.add(part(tag(tube([[-3.0,1.65,pz+0.2],[-2.5,1.55,-3.0],[-1.95,1.47,-2.75]],0.09,tendonMat(),16),'stapedius'),'stapedius_tendon'));
+  // stapedius muscle belly: in its own canal in the posterior wall, beside (anteromedial to) the descending facial nerve, ending in the pyramidal eminence
+  ossGroup.add(tag(taper([[-4.05,1.55,pz-0.05],[-4.0,0.6,-4.7],[-3.9,-1.0,-4.85],[-3.85,-2.6,-4.8]],0.24,0.38,muscleMat(),30),'stapedius'));
   const lig=std(0xf3e6da,{transparent:true,opacity:0.75,roughness:0.4});
   mInner.add(tag(taper([[0.25,7.0,-2.1],[0.3,7.4,-2.2],[0.35,7.75,-2.3]],0.14,0.28,lig,10),'ligaments'));
   mInner.add(tag(taper([[1.7,4.1,-1.25],[3.6,4.25,-1.4],[5.9,4.4,-1.6]],0.1,0.22,lig,16),'ligaments'));
