@@ -559,12 +559,32 @@ const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar
   mInner.add(tag(taper(hp,0.3,0.2,man,30),'manubrium'));
   mInner.add(tag(blob([U.x,U.y,surfZ(U.x,U.y)-0.24],0.27,[1.25,1,0.8],man),'manubrium'));
   mInner.add(tag(blob([LP.x,LP.y,surfZ(LP.x,LP.y)-0.36],0.4,[1,0.8,1],lpm),'lateral_process'));
-  mInner.add(part(tag(taper([[0.45,3.05,-0.3],[0.4,3.8,-0.9],[0.3,4.6,-1.6]],0.34,0.42,mm,20),'malleus'),'malleus_neck'));
-  mInner.add(part(tag(taper([[0.4,3.9,-1.0],[1.1,4.05,-1.1],[1.8,4.1,-1.25]],0.16,0.07,mm,12),'malleus'),'anterior_process'));
-  const head=part(tag(blob([0.25,5.75,-2.1],1.1,[0.95,1.3,1.05],mm),'malleus'),'malleus_head');head.rotation.z=0.15;mInner.add(head);
+  mInner.add(part(tag(prof([[0.45,3.05,-0.3],[0.4,3.8,-0.9],[0.3,4.6,-1.6],[0.27,5.3,-1.95]],(s,L)=>0.34+0.1*ss(0,L*0.7,s)+0.15*ss(L*0.7,L,s),mm,40,16),'malleus'),'malleus_neck'));
+  mInner.add(part(tag(prof([[0.4,3.9,-1.0],[1.1,4.05,-1.1],[1.8,4.1,-1.25]],(s,L)=>(0.16-0.08*s/L)*capOut(s,L,0.08),mm,24,12),'malleus'),'anterior_process'));
+  // incudomalleolar joint: a saddle-shaped surface between the malleus head (in front) and incus body (behind), with a thin joint space;
+  // each bone is a reshaped sphere trimmed against that surface, and the trimmed facet is tinted as articular cartilage
+  const MC=V3(0.25,5.75,-2.1),IC=V3(-1.2,5.6,-2.75),nj=IC.clone().sub(MC).normalize(),Pj=MC.clone().addScaledVector(nj,0.85);
+  const ju=V3(0,1,0).addScaledVector(nj,-nj.y).normalize(),jv=nj.clone().cross(ju),GAP=0.045;
+  const jd=v=>{const q=v.clone().sub(Pj),u=q.dot(ju),w=q.dot(jv);return q.dot(nj)-0.12*(u*u-w*w);}; // + towards the incus
+  function ossShape(shape,side,mat){ // side -1: malleus, +1: incus
+    const g=new THREE.SphereGeometry(1,72,54),p=g.attributes.position,col=new Float32Array(p.count*3),v=V3();
+    for(let k=0;k<p.count;k++){v.fromBufferAttribute(p,k);shape(v);const d=jd(v);let c=[1,1,1];
+      if(side*d<GAP){v.addScaledVector(nj,side*GAP-d);c=[1.1,1.12,1.17];}
+      p.setXYZ(k,v.x,v.y,v.z);col.set(c,k*3);}
+    g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,mat);return m;}
+  const rotZ=(v,a)=>{const c=Math.cos(a),s=Math.sin(a),x=v.x;v.x=c*x-s*v.y;v.y=s*x+c*v.y;};
+  const head=part(tag(ossShape(v=>{ // smooth ovoid, fullest above, narrowing and leaning laterally into the neck below
+      v.x*=1.05;v.z*=1.15;v.y*=1.43;if(v.y<0){const t=-v.y/1.43,k=1-0.5*ss(0,1,t);v.x=v.x*k+0.05*(1-k);v.z=v.z*k+0.6*(1-k)*t;}
+      rotZ(v,0.15);v.add(MC);},-1,mm),'malleus'),'malleus_head');
+  head.material.vertexColors=true;mInner.add(head);
   const im=bone(0xe6d8ba);
-  const body=part(tag(blob([-1.2,5.6,-2.75],1.0,[0.85,1.2,1.15],im),'incus'),'incus_body');body.rotation.z=-0.2;ossGroup.add(body);
-  ossGroup.add(part(tag(taper([[-1.6,5.8,-2.8],[-2.6,5.95,-2.85],[-3.6,6.0,-2.9]],0.55,0.14,im,16),'incus'),'incus_short'));
+  const sp=a=>Math.sign(a)*Math.abs(a)**0.7;
+  const body=part(tag(ossShape(v=>{ // squarish, laterally flattened crown (like a premolar), narrowing below into the long process
+      v.set(sp(v.x)*1.0,sp(v.y)*1.25,sp(v.z)*0.85);if(v.y<0){const t=-v.y/1.25,k=1-0.4*ss(0,1,t);v.x=v.x*k-0.1*(1-k);v.z=v.z*k+0.15*(1-k);}
+      rotZ(v,-0.2);v.add(IC);},1,im),'incus'),'incus_body');
+  body.material.vertexColors=true;ossGroup.add(body);
+  ossGroup.add(part(tag(prof([[-1.6,5.8,-2.8],[-2.6,5.95,-2.85],[-3.6,6.0,-2.9]],(s,L)=>(0.55-0.39*s/L)*capOut(s,L,0.16),im,40,16),'incus'),'incus_short'));
   ossGroup.add(part(tag(taper([[-1.3,5.0,-2.6],[-1.5,3.6,-2.3],[-1.7,2.3,-2.0],[-1.75,1.8,-1.9]],0.34,0.2,im,30),'incus'),'incus_long'));
   const isj=bone(0xe6d8ba);
   ossGroup.add(part(tag(tube([[-1.75,1.8,-1.9],[-1.78,1.55,-2.15],[-1.8,1.45,-2.4]],0.17,isj,12),'is_joint'),'lenticular'));
@@ -591,7 +611,7 @@ const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar
   }
   const pz=wallZ(-3.5,1.7);
   // pyramidal eminence: a hollow bony cone rising out of the wall, its base buried in the bone, the tendon emerging from its rounded apex
-  ossGroup.add(part(tag(prof([[-4.75,1.6,pz-0.75],[-3.9,1.63,pz-0.2],[-3.05,1.65,pz+0.12]],(s,L)=>Math.max(0.13,(0.2+0.65*(1-s/L)**1.6)*capOut(s,L,0.2)),bone(0xe8dccb),40),'stapedius'),'pyramidal'));
+  ossGroup.add(part(tag(prof([[-4.75,1.6,pz-0.75],[-3.9,1.63,pz-0.2],[-3.05,1.65,pz+0.12]],(s,L)=>Math.max(0.13,(0.2+0.65*(1-s/L)**1.6)*capOut(s,L,0.2))*capIn(s,0.6),bone(0xe8dccb),40),'stapedius'),'pyramidal'));
   ossGroup.add(part(tag(prof([[-3.45,1.64,pz+0.02],[-3.0,1.65,pz+0.2],[-2.5,1.55,-3.0],[-1.95,1.47,-2.73]],(s,L)=>0.09+0.05*ss(L-0.3,L,s),tendonMat(),40,14),'stapedius'),'stapedius_tendon'));
   // stapedius muscle belly: in its own canal behind the wall, beside (anteromedial to) the descending facial nerve, narrowing into the tendon inside the eminence
   ossGroup.add(tag(prof([[-3.45,1.64,pz+0.02],[-4.15,1.5,-4.75],[-4.05,0.4,-4.8],[-3.9,-1.0,-4.85],[-3.85,-2.6,-4.8]],(s,L)=>(0.095+0.15*ss(0.2,1.3,s)+0.13*ss(1.3,L-0.6,s))*capOut(s,L,0.4),muscleMat(),80),'stapedius'));
