@@ -432,6 +432,19 @@ function plaque(x,y){ // tympanosclerosis: irregular chalk islands in a broken h
   f=Math.max(f,0.22-Math.hypot((x+2.7)/0.6,(y+0.4)/0.5)*0.5+0.8*(n-0.5));       // posterior patch
   f=Math.min(f,(segDist(x,y,U.x,U.y,LP.x,LP.y)-0.45)*1.5,(0.93-s)*2);         // spare handle and annulus
   return ss(-0.01,0.1,f);}
+// malleus handle path (in the drum frame): its centre line sits just medial to the normal drum, so the drum covers it
+// fitZ: depth at which an ellipsoid (radii rx, ry, rz) centred under (x,y) stays m mm under the drum everywhere
+const fitZ=(x,y,rx,ry,rz,m=0.04)=>{let zc=Infinity;for(let i=0;i<=10;i++)for(let j=0;j<24;j++){const ph=i/10*Math.PI/2,th=j/24*Math.PI*2,u=Math.sin(ph)*Math.cos(th),v=Math.sin(ph)*Math.sin(th);zc=Math.min(zc,surfZ(x+rx*u,y+ry*v)-m-rz*Math.cos(ph));}return zc;};
+const hr=t=>0.28-0.1*t,HP=[];for(let k=0;k<=12;k++){const t=k/12,x=LP.x+(U.x-LP.x)*t,y=LP.y+(U.y-LP.y)*t,r=hr(t);HP.push([x,y,fitZ(x,y,r,r,r)]);}
+const MPIV={y:5.7,z:-2.1},MROT={ret_general:0.2,ome:0.08}; // the malleus swings medially about its axis (near the head) with negative pressure
+// where the swung handle would reach the drum, lift the drum over it: the handle is attached within the drum, which drapes over it as a ridge
+let MHP=null,MHA=null; // the handle centre line after the swing, cached per angle
+function handleLift(x,y,z){const a=MROT[state.cond];if(!a)return z;
+  if(MHA!==a){const c=Math.cos(a),sn=Math.sin(a);MHA=a;MHP=[[0.42,3.45,-0.6,0.32],...HP.map(([px,py,pz],k)=>[px,py,pz,k?hr(k/12):0.34])].map(([px,py,pz,r])=>{const dy=py-MPIV.y,dz=pz-MPIV.z;return[px,MPIV.y+dy*c-dz*sn,MPIV.z+dy*sn+dz*c,r];});} // neck start + handle
+  let bd=1e9,bz=0,br=0;
+  for(let k=0;k<MHP.length-1;k++){const P=MHP[k],Q=MHP[k+1],vx=Q[0]-P[0],vy=Q[1]-P[1];let t=((x-P[0])*vx+(y-P[1])*vy)/(vx*vx+vy*vy);t=Math.max(0,Math.min(1,t));
+    const d=Math.hypot(x-P[0]-t*vx,y-P[1]-t*vy);if(d<bd){bd=d;bz=P[2]+(Q[2]-P[2])*t;br=P[3]+(Q[3]-P[3])*t;}}
+  const R=br+0.3;if(bd>=R)return z;return Math.max(z,bz+(br+0.1)*Math.sqrt(1-(bd/R)**2));}
 function condZ(x,y){
   const z0=surfZ(x,y),s=sOf(x,y),g=state.grade;let w=0,z=z0;
   if(state.cond==='aom'){const dh=segDist(x,y,U.x,U.y,LP.x,LP.y);z=z0+1.5*Math.sin(Math.PI*Math.min(1,s))**0.7*ss(0.1,1.2,dh)*ss(1,0.92,s);if(isFlac(x,y))z+=0.35*Math.min(1,(y-foldY(x))/0.3)*ss(1,0.9,s);}
@@ -442,7 +455,7 @@ function condZ(x,y){
     if(q<1&&!isFlac(x,y)){w=(Math.cos(Math.PI*Math.sqrt(q))*0.5+0.5)*ss(0.12,0.75,segDist(x,y,U.x,U.y,LP.x,LP.y))*ss(0.99,0.85,s);
       const d=[0.6,1.7,4,5][g-1];z=Math.max(z0-d*w,Math.min(z0,wallZ(x,y)+(g===4?0.06:0.22)));}}
   else if(state.cond==='ret_attic'){if(isFlac(x,y)){w=Math.min(1,(y-foldY(x))/0.3)*Math.min(1,Math.max(0,(0.995-s)/0.08));z=z0-[0.5,1.3,2.2,3.0][g-1]*w;}}
-  return{z,w};
+  return{z:handleLift(x,y,z),w};
 }
 
 const NS=60,NT=200;
@@ -567,16 +580,20 @@ const fibres=[];
 }
 
 /* ---------------- ossicles, tendons, nerves, ligaments (TM frame) ---------------- */
-const malleusPivot=V3(0.25,5.7,-2.1);
+const malleusPivot=V3(0.25,MPIV.y,MPIV.z);
 const malleusGroup=new THREE.Group();malleusGroup.position.copy(malleusPivot);ossGroup.add(malleusGroup);
 const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar(-1);malleusGroup.add(mInner);
 {
   const mm=bone(),man=bone(),lpm=bone(0xf6efe0);
-  const hp=[];for(let k=0;k<=12;k++){const t=k/12,x=LP.x+(U.x-LP.x)*t,y=LP.y+(U.y-LP.y)*t;hp.push([x,y,surfZ(x,y)-0.24]);}
-  mInner.add(tag(taper(hp,0.3,0.2,man,30),'manubrium'));
-  mInner.add(tag(blob([U.x,U.y,surfZ(U.x,U.y)-0.24],0.27,[1.25,1,0.8],man),'manubrium'));
-  mInner.add(tag(blob([LP.x,LP.y,surfZ(LP.x,LP.y)-0.36],0.4,[1,0.8,1],lpm),'lateral_process'));
-  mInner.add(part(tag(prof([[0.45,3.05,-0.3],[0.4,3.8,-0.9],[0.3,4.6,-1.6],[0.27,5.3,-1.95]],(s,L)=>0.34+0.1*ss(0,L*0.7,s)+0.15*ss(L*0.7,L,s),mm,40,16),'malleus'),'malleus_neck'));
+  // handle: kept just medial to the drum surface (it lies within the drum's fibrous layer), so the drum covers it
+  const hp=HP;
+  const JM=hp[0],NECK=[JM,[0.42,3.45,-0.6],[0.38,3.9,-1.0],[0.3,4.6,-1.6],[0.27,5.3,-1.95]];
+  // the handle runs on up into the neck, and the neck starts down inside the handle, so the bend at the lateral process has no seam
+  mInner.add(tag(prof([[0.43,3.35,JM[2]-0.5],...hp],(s,L)=>hr(Math.max(0,s-0.35)/(L-0.35)),man,50,16),'manubrium'));
+  mInner.add(tag(blob([U.x,U.y,surfZ(U.x,U.y)-0.25],0.26,[1.25,1,0.75],man),'manubrium')); // spatulate tip at the umbo
+  mInner.add(part(tag(prof([hp[1],...NECK],(s,L)=>0.25+0.09*ss(0.4,1.3,s)+0.1*ss(1.3,L*0.7,s)+0.15*ss(L*0.7,L,s),mm,50,16),'malleus'),'malleus_neck'));
+  // lateral process: a low knob on the lateral side of the bend, just under the drum (which bulges over it)
+  {const R=[0.32,0.27,0.24];mInner.add(tag(blob([LP.x,LP.y-0.05,fitZ(LP.x,LP.y-0.05,...R,0.12)],1,R,lpm),'lateral_process'));}
   mInner.add(part(tag(prof([[0.4,3.9,-1.0],[1.1,4.05,-1.1],[1.8,4.1,-1.25]],(s,L)=>(0.16-0.08*s/L)*capOut(s,L,0.08),mm,24,12),'malleus'),'anterior_process'));
   // incudomalleolar joint: a saddle-shaped surface between the malleus head (in front) and incus body (behind), with a thin joint space;
   // each bone is a reshaped sphere trimmed against that surface, and the trimmed facet is tinted as articular cartilage
@@ -602,12 +619,15 @@ const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar
       rotZ(v,-0.2);v.add(IC);},1,im),'incus'),'incus_body');
   body.material.vertexColors=true;ossGroup.add(body);
   ossGroup.add(part(tag(prof([[-1.6,5.8,-2.8],[-2.6,5.95,-2.85],[-3.6,6.0,-2.9]],(s,L)=>(0.55-0.39*s/L)*capOut(s,L,0.16),im,40,16),'incus'),'incus_short'));
-  ossGroup.add(part(tag(taper([[-1.3,5.0,-2.6],[-1.5,3.6,-2.3],[-1.7,2.3,-2.0],[-1.75,1.8,-1.9]],0.34,0.2,im,30),'incus'),'incus_long'));
+  // long process: tapers down and ends rounded; at its tip a thin stalk bends medially and ends in the flat lenticular knob
+  ossGroup.add(part(tag(prof([[-1.3,5.0,-2.6],[-1.5,3.6,-2.3],[-1.7,2.3,-2.0],[-1.76,1.78,-1.93]],(s,L)=>(0.34-0.14*s/L)*capOut(s,L,0.18),im,50,16),'incus'),'incus_long'));
   const isj=bone(0xe6d8ba);
-  ossGroup.add(part(tag(tube([[-1.75,1.8,-1.9],[-1.78,1.55,-2.15],[-1.8,1.45,-2.4]],0.17,isj,12),'is_joint'),'lenticular'));
-  ossGroup.add(tag(blob([-1.8,1.45,-2.42],0.25,[1,1,0.8],isj),'is_joint'));
+  ossGroup.add(part(tag(prof([[-1.73,2.1,-1.97],[-1.76,1.78,-1.93],[-1.79,1.53,-2.12],[-1.8,1.45,-2.36]],(s,L)=>(0.1+0.09*(1-ss(0.2,0.45,s))+0.1*ss(L-0.16,L-0.04,s))*capOut(s,L,0.04),isj,50,16),'is_joint'),'lenticular'));
+  // incudostapedial joint: a thin joint space wrapped in a capsule, between the lenticular knob and the cupped head of the stapes
+  const cap=new THREE.Mesh(new THREE.TorusGeometry(0.205,0.05,12,36),new THREE.MeshPhysicalMaterial({color:0xf0dcd4,transparent:true,opacity:0.7,roughness:0.4,clearcoat:0.4}));
+  cap.position.set(-1.805,1.45,-2.405);ossGroup.add(tag(cap,'is_joint'));
   const sm=bone(0xf0e6cc);const fpz=wallZ(-1.9,1.5)+0.12;
-  ossGroup.add(part(tag(blob([-1.82,1.45,-2.62],0.27,[1,1.1,0.8],sm),'stapes'),'stapes_head'));
+  ossGroup.add(part(tag(prof([[-1.835,1.455,-2.86],[-1.81,1.45,-2.45]],(s,L)=>(0.16+0.08*ss(0.05,L,s))*capIn(s,0.08)*capOut(s,L,0.04),sm,30,20),'stapes'),'stapes_head'));
   ossGroup.add(part(tag(taper([[-1.84,1.46,-2.75],[-1.05,1.5,-3.5],[-0.72,1.5,fpz]],0.12,0.09,sm,20),'stapes'),'anterior_crus'));
   ossGroup.add(part(tag(taper([[-1.84,1.46,-2.75],[-2.65,1.5,-3.5],[-3.08,1.5,fpz]],0.12,0.09,sm,20),'stapes'),'posterior_crus'));
   const fpg=new THREE.CylinderGeometry(1,1,0.16,40);fpg.rotateX(Math.PI/2);fpg.scale(1.3,0.58,1);
@@ -617,7 +637,7 @@ const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar
   // tensor tympani: the tendon leaves the muscle, turns about 90° round the cochleariform process and fans out on the malleus;
   // the muscle swells gradually from the tendon, so there is no visible seam
   const J=[1.4,2.58,cz+0.26];
-  const ttT=prof([[1.75,2.65,cz+0.16],J,[0.9,3.0,-1.7],[0.42,3.35,-0.72]],(s,L)=>0.115+0.07*ss(L-0.45,L,s),tendonMat(),40,14);
+  const ttT=prof([[1.75,2.65,cz+0.16],J,[0.9,3.0,-1.7],[0.42,3.4,-0.78]],(s,L)=>0.115+0.07*ss(L-0.45,L,s),tendonMat(),40,14);
   const ttM=prof([J,[2.1,2.75,cz+0.06],[4,3.2,-4.4],[6.5,3.4,-5.0]],(s,L)=>(0.125+0.2*ss(0.1,1.5,s)+0.23*ss(1.5,L-0.7,s))*capOut(s,L,0.55),muscleMat(),80);
   mInner.add(part(tag(ttT,'tensor_tympani'),'tt_tendon'));ossGroup.add(tag(ttM,'tensor_tympani'));
   { // cochleariform process: a small bony pulley on the inside of the tendon's turn, rooted in the medial wall
@@ -769,7 +789,7 @@ function applyCondition(){
   setHole(tmGeo,(x,y)=>holeSD(x,y));setHole(annulus.geometry,(x,y)=>holeSD(x,y));setHole(cavGeo,cavHole);
   for(const l of fibres){const{xy,dz}=l.userData,a=l.geometry.attributes.position;for(let i=0;i<xy.length/2;i++){const x=xy[i*2],y=xy[i*2+1];a.setXYZ(i,x,y,condZ(x,y).z+dz);}a.needsUpdate=true;setHole(l.geometry,(x,y)=>holeSD(x,y));}
   buildFolds();erodeScutum();
-  malleusGroup.rotation.x=state.cond==='ret_general'?0.165:0;
+  malleusGroup.rotation.x=MROT[state.cond]||0;
   keratin.clear();for(const m of condPick)m.parent&&m.parent.remove(m);condPick.length=0;pulse.length=0;
   root.updateMatrixWorld(true);{const L=fluidLevel(),m=tmGroup.matrixWorld;tmV.forEach((v,k)=>{v.fl=wp.set(v.x,v.y,p.getZ(k)).applyMatrix4(m).y<L;});}
   buildFluid();
