@@ -438,15 +438,13 @@ function plaque(x,y){ // tympanosclerosis: irregular chalk islands in a broken h
 // fitZ: depth at which an ellipsoid (radii rx, ry, rz) centred under (x,y) stays m mm under the drum everywhere
 const fitZ=(x,y,rx,ry,rz,m=0.04)=>{let zc=Infinity;for(let i=0;i<=10;i++)for(let j=0;j<24;j++){const ph=i/10*Math.PI/2,th=j/24*Math.PI*2,u=Math.sin(ph)*Math.cos(th),v=Math.sin(ph)*Math.sin(th);zc=Math.min(zc,surfZ(x+rx*u,y+ry*v)-m-rz*Math.cos(ph));}return zc;};
 const hr=t=>0.28-0.1*t,HP=[];for(let k=0;k<=12;k++){const t=k/12,x=LP.x+(U.x-LP.x)*t,y=LP.y+(U.y-LP.y)*t,r=hr(t);HP.push([x,y,fitZ(x,y,r,r,r)]);}
-const MPIV={y:5.7,z:-2.1},MROT={ret_general:0.2,ome:0.08}; // the malleus swings medially about its axis (near the head) with negative pressure
+const MPIV={y:5.7,z:-2.1},MROT={ret_general:0.2,ome:0.08}; // how far the malleus tilts medially (radians) with negative pressure
 // where the swung handle would reach the drum, lift the drum over it: the handle is attached within the drum, which drapes over it as a ridge
-let MHP=null,MHA=null; // the handle centre line after the swing, cached per angle
-function handleLift(x,y,z){const a=MROT[state.cond];if(!a)return z;
-  if(MHA!==a){const c=Math.cos(a),sn=Math.sin(a);MHA=a;MHP=[[0.42,3.45,-0.6,0.32],...HP.map(([px,py,pz],k)=>[px,py,pz,k?hr(k/12):0.34])].map(([px,py,pz,r])=>{const dy=py-MPIV.y,dz=pz-MPIV.z;return[px,MPIV.y+dy*c-dz*sn,MPIV.z+dy*sn+dz*c,r];});} // neck start + handle
-  let bd=1e9,bz=0,br=0;
-  for(let k=0;k<MHP.length-1;k++){const P=MHP[k],Q=MHP[k+1],vx=Q[0]-P[0],vy=Q[1]-P[1];let t=((x-P[0])*vx+(y-P[1])*vy)/(vx*vx+vy*vy);t=Math.max(0,Math.min(1,t));
-    const d=Math.hypot(x-P[0]-t*vx,y-P[1]-t*vy);if(d<bd){bd=d;bz=P[2]+(Q[2]-P[2])*t;br=P[3]+(Q[3]-P[3])*t;}}
-  const R=br+0.3;if(bd>=R)return z;return Math.max(z,bz+(br+0.1)*Math.sqrt(1-(bd/R)**2));}
+// with negative pressure the malleus tilts medially about its head: each point moves medially in proportion to how far below the head it is
+// (a shear, so the handle does not slide up or down relative to the drum it is attached to)
+const mallDz=y=>-Math.tan(MROT[state.cond]||0)*(MPIV.y-y);
+// along the handle the drum moves exactly with it, from the lateral process down to the umbo, blending into the rest of the drum
+function handleFollow(x,y,z){if(!MROT[state.cond])return z;const w=ss(0.75,0.35,segDist(x,y,U.x,U.y,LP.x,LP.y));return w?z*(1-w)+(surfZ(x,y)+mallDz(y))*w:z;}
 function condZ(x,y){
   const z0=surfZ(x,y),s=sOf(x,y),g=state.grade;let w=0,z=z0;
   if(state.cond==='aom'){const dh=segDist(x,y,U.x,U.y,LP.x,LP.y);z=z0+1.5*Math.sin(Math.PI*Math.min(1,s))**0.7*ss(0.1,1.2,dh)*ss(1,0.92,s);if(isFlac(x,y))z+=0.35*Math.min(1,(y-foldY(x))/0.3)*ss(1,0.9,s);}
@@ -457,7 +455,7 @@ function condZ(x,y){
     if(q<1&&!isFlac(x,y)){w=(Math.cos(Math.PI*Math.sqrt(q))*0.5+0.5)*ss(0.12,0.75,segDist(x,y,U.x,U.y,LP.x,LP.y))*ss(0.99,0.85,s);
       const d=[0.6,1.7,4,5][g-1];z=Math.max(z0-d*w,Math.min(z0,wallZ(x,y)+(g===4?0.06:0.22)));}}
   else if(state.cond==='ret_attic'){if(isFlac(x,y)){w=Math.min(1,(y-foldY(x))/0.3)*Math.min(1,Math.max(0,(0.995-s)/0.08));z=z0-[0.5,1.3,2.2,3.0][g-1]*w;}}
-  return{z:handleLift(x,y,z),w};
+  return{z:handleFollow(x,y,z),w};
 }
 
 const NS=60,NT=200;
@@ -583,7 +581,7 @@ const fibres=[];
 
 /* ---------------- ossicles, tendons, nerves, ligaments (TM frame) ---------------- */
 const malleusPivot=V3(0.25,MPIV.y,MPIV.z);
-const malleusGroup=new THREE.Group();malleusGroup.position.copy(malleusPivot);ossGroup.add(malleusGroup);
+const malleusGroup=new THREE.Group();malleusGroup.position.copy(malleusPivot);malleusGroup.updateMatrix();malleusGroup.matrixAutoUpdate=false;ossGroup.add(malleusGroup);
 const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar(-1);malleusGroup.add(mInner);
 {
   const mm=bone(),man=bone(),lpm=bone(0xf6efe0);
@@ -795,7 +793,7 @@ function applyCondition(){
   setHole(tmGeo,(x,y)=>holeSD(x,y));setHole(annulus.geometry,(x,y)=>holeSD(x,y));setHole(cavGeo,cavHole);
   for(const l of fibres){const{xy,dz}=l.userData,a=l.geometry.attributes.position;for(let i=0;i<xy.length/2;i++){const x=xy[i*2],y=xy[i*2+1];a.setXYZ(i,x,y,condZ(x,y).z+dz);}a.needsUpdate=true;setHole(l.geometry,(x,y)=>holeSD(x,y));}
   buildFolds();erodeScutum();
-  malleusGroup.rotation.x=MROT[state.cond]||0;
+  {const k=Math.tan(MROT[state.cond]||0);malleusGroup.matrix.set(1,0,0,malleusPivot.x, 0,1,0,malleusPivot.y, 0,k,1,malleusPivot.z, 0,0,0,1);malleusGroup.matrixWorldNeedsUpdate=true;}
   keratin.clear();for(const m of condPick)m.parent&&m.parent.remove(m);condPick.length=0;pulse.length=0;
   root.updateMatrixWorld(true);{const L=fluidLevel(),m=tmGroup.matrixWorld;tmV.forEach((v,k)=>{v.fl=wp.set(v.x,v.y,p.getZ(k)).applyMatrix4(m).y<L;});}
   buildFluid();
