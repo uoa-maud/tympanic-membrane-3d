@@ -32,7 +32,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100vh - 
 .lab::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
 .lab.on{border-color:var(--hi);color:#fff}.lab.on::before{background:var(--hi)}
 .lab.sub{font-size:12px;padding:3px 7px 3px 4px;background:rgba(10,12,16,.6);color:#d6dde3}.lab.sub::before{width:6px;height:6px}.lab.sub.on{color:#fff}
-.lab.cond{background:rgba(120,30,30,.85);border-color:#ff9c8a}.lab.cond::before{background:#ff9c8a}
+.lab.cond{background:rgba(120,30,30,.85);border-color:#ff9c8a;z-index:1}.lab.cond::before{background:#ff9c8a}
 .views{position:absolute;left:12px;top:12px;z-index:3;background:rgba(16,19,24,.85);border-color:rgba(255,255,255,.14)}
 .views button{color:#e8eaed}.views button[aria-pressed=true]{background:#e8eaed;color:#101318}
 .hint{position:absolute;left:14px;bottom:10px;margin:0;font-size:13px;color:#9aa3ad;z-index:3;pointer-events:none}
@@ -63,6 +63,19 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
 .chip{font:inherit;font-size:14px;min-height:36px;padding:0 11px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-current=true]{border-color:var(--hi);background:color-mix(in srgb,var(--hi) 18%,var(--card))}
 .note{font-size:13px;color:var(--mute);margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.btn:focus-visible,#about button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#about{width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+#about::backdrop{background:rgba(0,0,0,.6)}
+#about .in{padding:20px 24px 24px}
+#about .top{display:flex;justify-content:space-between;align-items:start;gap:12px}
+#about h2{font-size:22px;line-height:1.15;margin:0;font-weight:600}
+#about h3{margin:20px 0 8px}
+#about p,#about li{font-size:15px}
+#about p{margin:0 0 10px}
+#about ol{margin:0;padding-left:1.4em;display:grid;gap:6px}
+#about li{color:var(--ink)}#about li span{color:var(--mute)}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);height:auto}.stage{height:62vh;min-height:380px;border-radius:0}aside{overflow:visible}}
 @media(max-width:600px){header{padding:12px 14px}.views button{padding:0 10px;font-size:13px}.legend{top:auto;bottom:34px;font-size:12px}}
 </style>
@@ -74,8 +87,12 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
     <h1>The tympanic membrane in 3D</h1>
     <p class="sub">Ear canal, eardrum and middle ear · adult, approximate scale in mm · tap any part</p>
   </div>
-  <div class="seg" id="ear" role="group" aria-label="Which ear">
-    <button data-ear="1" aria-pressed="true">Right ear</button><button data-ear="-1" aria-pressed="false">Left ear</button>
+  <div class="tools">
+    <div class="seg" id="ear" role="group" aria-label="Which ear">
+      <button data-ear="1" aria-pressed="true">Right ear</button><button data-ear="-1" aria-pressed="false">Left ear</button>
+    </div>
+    <button class="btn" id="share" title="Copy a link to exactly this view: ear, condition, grade, what is shown, selected part and camera angle">Copy link</button>
+    <button class="btn" id="aboutBtn" aria-haspopup="dialog">About</button>
   </div>
 </header>
 <main>
@@ -144,6 +161,34 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
     <p class="note">Geometry is a hand-built teaching approximation from standard anatomical descriptions, not a scan. Colours are idealised.</p>
   </aside>
 </main>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="in">
+    <div class="top"><h2 id="aboutTitle">About this model</h2><button class="btn" id="aboutClose">Close</button></div>
+    <p style="margin-top:12px">An interactive model of the ear canal, tympanic membrane and middle ear, made for teaching in the University of Auckland Master of Audiology programme. It is a teaching aid, not a diagnostic reference.</p>
+    <h3>How it was made</h3>
+    <p>The geometry is hand-built from standard anatomical descriptions, not from a scan. Sizes are roughly to scale in millimetres for an adult ear. The drum layers are drawn far thicker than they really are (about 0.05–0.1 mm) so you can see them, and colours are idealised. Conditions show typical textbook appearances; real ears vary a lot.</p>
+    <h3>Sharing a view</h3>
+    <p>“Copy link” copies a link that reopens exactly what you see: the ear, view, condition and grade, which parts are shown, the selected structure, the drum opacity and layer spacing, and the camera angle. The address bar also updates as you go, so you can bookmark a view or paste it into lecture slides.</p>
+    <h3>References</h3>
+    <p class="note" style="margin-bottom:10px">Key sources for the anatomy, grading scales and audiology points in the notes.</p>
+    <ol>
+      <li>Standring S, ed. <i>Gray’s Anatomy: The Anatomical Basis of Clinical Practice</i>. 42nd ed. <span>Elsevier; 2020.</span></li>
+      <li>Gulya AJ, Minor LB, Poe DS, eds. <i>Glasscock–Shambaugh Surgery of the Ear</i>. 6th ed. <span>People’s Medical Publishing House; 2010.</span></li>
+      <li>Lim DJ. Structure and function of the tympanic membrane: a review. <span><i>Acta Otorhinolaryngol Belg</i>. 1995;49(2):101–115.</span></li>
+      <li>Sadé J, Berco E. Atelectasis and secretory otitis media. <span><i>Ann Otol Rhinol Laryngol</i>. 1976;85(2 Suppl 25 Pt 2):66–72.</span> (Sadé grading of pars tensa retraction)</li>
+      <li>Tos M, Poulsen G. Attic retractions following secretory otitis. <span><i>Acta Otolaryngol</i>. 1980;89(5–6):479–486.</span> (Tos grading of attic retraction)</li>
+      <li>Mehta RP, Rosowski JJ, Voss SE, O’Neil E, Merchant SN. Determinants of hearing loss in perforations of the tympanic membrane. <span><i>Otol Neurotol</i>. 2006;27(2):136–143.</span></li>
+      <li>Merchant SN, Ravicz ME, Puria S, et al. Analysis of middle ear mechanics and application to diseased and reconstructed ears. <span><i>Am J Otol</i>. 1997;18(2):139–154.</span></li>
+      <li>Jerger J. Clinical experience with impedance audiometry. <span><i>Arch Otolaryngol</i>. 1970;92(4):311–324.</span> (tympanogram types)</li>
+      <li>Carhart R. Clinical application of bone conduction audiometry. <span><i>Arch Otolaryngol</i>. 1950;51(6):798–808.</span> (Carhart notch)</li>
+      <li>Lieberthal AS, Carroll AE, Chonmaitree T, et al. The diagnosis and management of acute otitis media. <span><i>Pediatrics</i>. 2013;131(3):e964–e999.</span></li>
+      <li>Rosenfeld RM, Shin JJ, Schwartz SR, et al. Clinical practice guideline: otitis media with effusion (update). <span><i>Otolaryngol Head Neck Surg</i>. 2016;154(1 Suppl):S1–S41.</span></li>
+      <li>National Institute for Health and Care Excellence. <i>Otitis media with effusion in under 12s: surgery</i> (CG60). <span>NICE; 2008.</span></li>
+      <li>Levenson MJ, Michaels L, Parisier SC. Congenital cholesteatomas of the middle ear in children: origin and management. <span><i>Otolaryngol Clin North Am</i>. 1989;22(5):941–954.</span></li>
+      <li>Katz J, Chasin M, English K, Hood LJ, Tillery KL, eds. <i>Handbook of Clinical Audiology</i>. 7th ed. <span>Wolters Kluwer; 2015.</span></li>
+    </ol>
+  </div>
+</dialog>
 
 <script type="module">
 import * as THREE from 'three';
@@ -175,7 +220,7 @@ lamina_propria:{g:G1,t:'Middle fibrous layer (lamina propria)',b:['In the pars t
 mucosa:{g:G1,t:'Inner (mucosal) layer',b:['A simple, low cuboidal epithelium continuous with the lining of the middle ear. It faces the middle-ear space and becomes inflamed along with the rest of the lining in otitis media.']},
 ear_canal:{g:G2,t:'External ear canal',b:['About 25 mm long in adults (the anteroinferior wall is several mm longer than the posterosuperior because of the drum’s tilt) and roughly 7 mm across. It is gently S-shaped: outer third cartilaginous, inner two-thirds bony. The curve here is softened, as if the pinna were already pulled for viewing.']},
 cartilaginous:{g:G2,t:'Cartilaginous canal (outer third)',b:['Skin over elastic cartilage, continuous with the pinna. The only part with hairs, sebaceous and ceruminous glands — so wax is made here, and furuncles occur only here.','Clinical: it is mobile. In adults, pulling the pinna up and back straightens the canal; in infants, pull down and back.']},
-bony:{g:G2,t:'Bony canal (inner two-thirds)',b:['Lies in the tympanic part of the temporal bone. The skin is very thin, has no hairs or glands, and sits directly on periosteum.','Clinical: easily traumatised and very sensitive — go gently with speculum and instruments. Its nerve supply includes the auriculotemporal nerve (V3) and the auricular branch of the vagus (Arnold’s nerve), which is why touching it can trigger a cough.']},
+bony:{g:G2,t:'Bony canal (inner two-thirds)',b:['Lies in the tympanic part of the temporal bone. The skin is very thin, has no hairs or glands, and sits directly on periosteum.','Clinical: easily traumatised and very sensitive — go gently with speculum and instruments. Its nerve supply includes the auriculotemporal nerve (V3) and the auricular branch of the vagus (Arnold’s nerve), which is why touching it can trigger a cough. The facial nerve also supplies part of the posterior wall: reduced sensation there (Hitselberger’s sign) can be an early sign of a vestibular schwannoma.']},
 isthmus:{g:G2,t:'Isthmus',b:['The narrowest point of the canal, just medial to the bony–cartilaginous junction. It limits speculum size, and wax or foreign bodies pushed past it are much harder to remove.']},
 anterior_recess:{g:G2,t:'Anterior recess',b:['Where the drum meets the anterior and inferior canal walls at an acute angle, because the drum is tilted. Debris collects here and it is easy to miss on otoscopy; a prominent anterior canal wall can hide it completely.']},
 epitympanum:{g:G3,t:'Epitympanum (attic)',b:['The part of the middle ear above the level of the drum, holding the malleus head and incus body. Its roof is the tegmen tympani, thin bone separating it from the middle cranial fossa; its lateral wall is the scutum. It leads back through the aditus to the mastoid antrum.']},
@@ -194,7 +239,7 @@ facial_nerve:{g:G3,t:'Facial nerve',b:['Its tympanic segment runs in a bony cana
 chorda_tympani:{g:G3,t:'Chorda tympani',b:['A branch of the facial nerve carrying taste from the front two-thirds of the tongue (and secretomotor fibres to the submandibular and sublingual glands). It enters from the posterior wall, crosses the upper middle ear between the malleus handle and the long process of the incus, and leaves anteriorly through the petrotympanic fissure.','Clinical: sometimes visible through the posterosuperior drum; at risk in middle-ear surgery, causing altered taste.']},
 tensor_tympani:{g:G3,t:'Tensor tympani',b:['A muscle in a bony canal above the Eustachian tube. Its tendon turns laterally around the cochleariform process to insert on the neck and upper handle of the malleus. Supplied by the mandibular nerve (V3).','In humans it isn’t thought to contribute much to the clinically measured acoustic reflex, which is mainly stapedial.']},
 stapedius:{g:G3,t:'Stapedius',b:['Arises within the pyramidal eminence on the posterior wall; its tendon inserts on the neck of the stapes. Supplied by the facial nerve.','Clinical: its contraction is the acoustic reflex measured in immittance testing — absent with facial nerve lesions above the stapedius branch, stapes fixation, or a significant conductive loss in the probe ear.']},
-eustachian:{g:G3,t:'Eustachian tube',b:['Runs from the anterior wall of the middle ear (the protympanum) to the nasopharynx: about 35 mm in adults, the outer third bony and the inner two-thirds cartilaginous. It opens on swallowing and yawning to equalise pressure and drain the middle ear.','Clinical: in young children it is shorter, more horizontal and floppier — part of why otitis media with effusion is so common.']},
+eustachian:{g:G3,t:'Eustachian tube',b:['Runs from the anterior wall of the middle ear (the protympanum) to the nasopharynx: about 35 mm in adults. The third nearest the middle ear is bony; the two-thirds nearest the nasopharynx are cartilaginous. It opens on swallowing and yawning to equalise pressure and drain the middle ear.','Clinical: in young children it is shorter, more horizontal and floppier — part of why otitis media with effusion is so common.']},
 aditus:{g:G3,t:'Aditus ad antrum',b:['The opening from the back of the attic into the mastoid antrum — the route by which middle-ear disease spreads to the mastoid air cells.']},
 malleus_head:{g:G4,t:'Head of malleus',b:['The rounded upper end of the malleus, sitting in the attic. Its back surface carries a saddle-shaped facet for the body of the incus (the incudomalleolar joint), and the superior malleal ligament tethers it to the tegmen.','Clinical: hidden behind the scutum on otoscopy. Attic cholesteatoma often wraps around the head and incus body, and bony fixation of the head in the anterior attic is a cause of conductive loss.']},
 malleus_neck:{g:G4,t:'Neck of malleus',b:['The narrowed part below the head. It lies just medial to the pars flaccida and forms the medial wall of Prussak’s space. The chorda tympani crosses medial to it, just above where the tensor tympani tendon inserts.','Clinical: an attic retraction pocket that reaches the neck is Tos grade II.']},
@@ -219,19 +264,19 @@ normal:{t:'Normal drum',lab:'',b:[]},
 perf_small:{t:'Small central perforation',lab:'Perforation',at:[1.45,-2.0],b:['A rim of drum remains all the way round, so it is central. This one sits in the anteroinferior quadrant, away from the ossicles; its edge has healed into a smooth, whitish margin.','Audiology: conductive loss grows with perforation size and is usually greatest in the low frequencies; site matters less than traditionally taught. Tympanometry is flat (type B) with a larger-than-expected canal volume, because the probe measures the middle-ear space too.','Clinical: typical of mucosal (“safe”) chronic otitis media or an unhealed traumatic or grommet perforation. Keep water out; ENT for repair if it persists or keeps discharging.']},
 perf_kidney:{t:'Large central (subtotal) perforation',lab:'Perforation',at:[-1.7,-1.4],b:['Most of the pars tensa is gone but a rim remains and the handle of the malleus still crosses the gap — the classic kidney-shaped perforation. You can see straight into the middle ear: the promontory, round window niche and, above, the incudostapedial joint.','Audiology: a larger conductive loss than a small perforation, mostly low frequency. Type B tympanogram with a large canal volume.','Clinical: usually mucosal chronic otitis media. Check for discharge and ossicular integrity; ENT referral for myringoplasty.']},
 perf_marginal:{t:'Marginal posterosuperior perforation',lab:'Perforation',at:[-2.6,2.3],b:['The perforation reaches the edge: there is no rim of drum and the annulus is destroyed at that point. The long process of the incus and the stapes lie directly behind it.','Audiology: conductive loss, larger if the incus long process or stapes superstructure has eroded. Type B with a large volume.','Clinical: a marginal perforation lets canal skin migrate into the middle ear, so it is “unsafe” (squamous) disease until proven otherwise — look for white keratin, foul discharge or granulations, and refer to ENT.']},
-perf_attic:{t:'Attic (pars flaccida) perforation',lab:'Attic defect',at:[0.0,4.05],b:['A small defect in the pars flaccida above the lateral process. The pars tensa below may look entirely normal.','Audiology: hearing and tympanometry can be near normal early on, because the pars tensa and chain are intact — so normal immittance doesn’t rule it out.','Clinical: an apparent attic “perforation” is often the mouth of a deep retraction pocket or cholesteatoma sac. Treat it as cholesteatoma until proven otherwise and refer to ENT.']},
+perf_attic:{t:'Attic (pars flaccida) perforation',lab:'Attic defect',at:[0.0,4.05],cone:true,b:['A small defect in the pars flaccida above the lateral process. The pars tensa below may look entirely normal.','Audiology: hearing and tympanometry can be near normal early on, because the pars tensa and chain are intact — so normal immittance doesn’t rule it out.','Clinical: an apparent attic “perforation” is often the mouth of a deep retraction pocket or cholesteatoma sac. Treat it as cholesteatoma until proven otherwise and refer to ENT.']},
 ret_general:{t:'Generalised retraction',lab:'Retracted drum',at:[-1.6,-1.6],b:['The whole pars tensa is drawn medially by negative middle-ear pressure. The handle of the malleus swings medially and looks shorter and more horizontal, the lateral process stands out, the malleolar folds sharpen and the light reflex is distorted or lost (hidden here).','Audiology: tympanogram with a peak at negative pressure (type C); hearing often near normal unless fluid follows.','Clinical: Eustachian tube dysfunction — common after colds and in children. Watch for progression to effusion or a localised pocket.']},
 ret_ps:{t:'Posterosuperior retraction pocket',lab:'Retraction pocket',at:[-1.8,1.6],scale:'Sadé',g:['Grade I — slight retraction, not touching the incus.','Grade II — retracted onto the incus or stapes (the outline of the long process shows through).','Grade III — touching the promontory but not stuck to it (middle-ear atelectasis); it may still lift with Valsalva or pneumatic otoscopy.','Grade IV — adherent to the promontory (adhesive otitis media).'],b:['A localised, thin segment of pars tensa sucked into the posterosuperior middle ear. Rotate in the Overview to see how deep it goes and what it drapes over.','Audiology: often type C or B tympanogram; hearing may be surprisingly good while the pocket conducts sound onto the stapes, then worsens if the incus erodes.','Clinical: monitor depth, whether you can see the whole pocket and whether it stays self-cleaning. Keratin collecting in it, erosion or an unseen fundus → ENT.']},
-ret_attic:{t:'Attic retraction pocket',lab:'Attic pocket',at:[0.0,4.1],scale:'Tos',g:['Grade I — pars flaccida retracted, not touching the malleus neck.','Grade II — retracted onto the neck of the malleus.','Grade III — limited erosion of the outer attic wall (scutum); the pocket extends into the attic.','Grade IV — severe scutum erosion; the bottom of the pocket can no longer be seen. Keratin collects here.'],b:['The pars flaccida is drawn into Prussak’s space and the attic. At higher grades the bony scutum above it is eroded (the canal rim notches upward here).','Audiology: the pars tensa may be normal, so hearing and tympanometry can look fine — don’t let a normal tympanogram reassure you.','Clinical: grades III–IV, keratin debris or an unseen fundus suggest cholesteatoma — refer to ENT.']},
+ret_attic:{t:'Attic retraction pocket',lab:'Attic pocket',at:[0.0,4.1],cone:true,scale:'Tos',g:['Grade I — pars flaccida retracted, not touching the malleus neck.','Grade II — retracted onto the neck of the malleus.','Grade III — limited erosion of the outer attic wall (scutum); the pocket extends into the attic.','Grade IV — severe scutum erosion; the bottom of the pocket can no longer be seen. Keratin collects here.'],b:['The pars flaccida is drawn into Prussak’s space and the attic. At higher grades the bony scutum above it is eroded (the canal rim notches upward here).','Audiology: the pars tensa may be normal, so hearing and tympanometry can look fine — don’t let a normal tympanogram reassure you.','Clinical: grades III–IV, keratin debris or an unseen fundus suggest cholesteatoma — refer to ENT.']},
 aom:{t:'Acute otitis media',lab:'Bulging drum',at:[-1.9,-1.3],b:['Pus under pressure fills the middle ear and pushes the drum outwards. It bulges around the handle of the malleus, so the umbo becomes a dimple, the handle and lateral process are hard to see, and the light reflex is lost. The drum is red and opaque, often yellowish where it bulges most. Bulging is the most specific sign; redness alone is not (crying, fever and attempts at cleaning all redden the drum).','Audiology: conductive loss, often 20–40 dB. Tympanogram flat (type B) with a normal canal volume. Avoid tympanometry and probe tips in an acutely painful ear.','Clinical: usually follows a cold in young children, with pain and fever. Most settle within a few days; treatment follows local guidelines. If the drum perforates, pain eases and discharge appears. Refer urgently for swelling or tenderness behind the ear, facial weakness, or severe headache.']},
 ome:{t:'Otitis media with effusion (glue ear)',lab:'Fluid level',at:[1.9,-0.9],b:['Fluid sits behind an intact drum without signs of acute infection. The drum looks dull and grey (sometimes amber or bluish), is often mildly retracted, and moves poorly on pneumatic otoscopy. When the middle ear is partly aerated you may see a fluid level (a fine line across the drum, level with the floor when the head is upright) and air bubbles above it. In the Overview you can see the fluid filling the lower middle ear.','Audiology: tympanogram flat (type B) with a normal canal volume, which separates it from a perforation or patent grommet (large volume), or a negative-pressure type C. Conductive loss averages about 25 dB but ranges from none to about 50 dB.','Clinical: very common in children aged 2–5, often after acute otitis media. Most clear within 3 months, so watchful waiting with hearing review is usual; persistent bilateral effusion with significant hearing loss or effects on speech, learning or behaviour is a reason for ENT referral (grommets or hearing aids). In an adult, a one-sided effusion needs a nasopharyngeal examination.']},
-chole_attic:{t:'Attic cholesteatoma',lab:'Cholesteatoma',at:[0.9,4.3],b:['Skin (keratinising squamous epithelium) has grown into the attic through a pars flaccida retraction pocket and keeps shedding keratin, forming an expanding white sac. Through the attic defect you see white debris; the bony scutum above it is eroded. The sac wraps around the malleus head and incus body (see it in the Overview through the cut-away attic).','Audiology: usually a conductive loss, worse once the incus long process erodes — though the sac itself can sometimes bridge the gap and keep hearing surprisingly good. Sensorineural loss or vertigo (positive fistula test) suggests erosion into the inner ear.','Clinical: typically a painless, foul-smelling discharge that keeps coming back despite drops. It is progressive and can cause facial palsy, labyrinthitis, meningitis or brain abscess, so refer to ENT. Treatment is surgical.']},
+chole_attic:{t:'Attic cholesteatoma',lab:'Cholesteatoma',at:[0.9,4.3],cone:true,b:['Skin (keratinising squamous epithelium) has grown into the attic through a pars flaccida retraction pocket and keeps shedding keratin, forming an expanding white sac. Through the attic defect you see white debris; the bony scutum above it is eroded. The sac wraps around the malleus head and incus body (see it in the Overview through the cut-away attic).','Audiology: usually a conductive loss, worse once the incus long process erodes — though the sac itself can sometimes bridge the gap and keep hearing surprisingly good. Sensorineural loss or vertigo (positive fistula test) suggests erosion into the inner ear.','Clinical: typically a painless, foul-smelling discharge that keeps coming back despite drops. It is progressive and can cause facial palsy, labyrinthitis, meningitis or brain abscess, so refer to ENT. Treatment is surgical.']},
 chole_cong:{t:'Congenital cholesteatoma',lab:'White mass',at:[1.9,1.3],cone:true,b:['A pearly white mass seen through an intact, normal drum — classically in the anterosuperior quadrant, as here. It grows from a rest of skin cells left in the middle ear during development, so there is no history of perforation, discharge or ear surgery.','Audiology: often normal hearing and a normal tympanogram while it is small; a conductive loss appears once it reaches the ossicles.','Clinical: usually found in children (often boys around 4–5 years old), sometimes as an incidental finding. Refer to ENT — smaller lesions are much easier to remove completely.']},
 tsclerosis:{t:'Tympanosclerosis',lab:'Tympanosclerosis',at:[-2.4,-1.6],cone:true,b:['Chalky white plaques of hyalinised collagen and calcium in the fibrous middle layer of the pars tensa, often in a horseshoe around the handle of the malleus but sparing the handle itself. The plaques are in the drum, not on it or behind it.','Audiology: drum plaques alone rarely affect hearing; the tympanogram may show reduced compliance (type As) with a normal canal volume. A conductive loss suggests tympanosclerosis has also fixed the ossicles in the middle ear.','Clinical: very common after recurrent otitis media and, especially, after grommets. It needs no treatment in itself — don’t mistake it for cholesteatoma, which is keratin on the surface or behind the drum.']},
 grommet:{t:'Grommet (ventilation tube)',lab:'Grommet',at:[2.5,-1.1],cone:true,b:['A small flanged tube, usually in the anteroinferior quadrant, that lets air into the middle ear and drains it. Here it is shown in blue fluoroplastic. The inner flange sits medial to the drum.','Audiology: a patent grommet gives a flat (type B) tympanogram with a large canal volume, just like a perforation — the probe measures the middle-ear space too. Flat with a normal volume suggests the tube is blocked (or has migrated into the canal). Hearing should be normal if the effusion has cleared.','Clinical: most grommets extrude by themselves within about 6–18 months and the hole heals. Discharge through a grommet is usually an acute infection and is treated with topical drops. Tympanosclerosis and small persistent perforations are common later findings.']},
 otoscl:{t:'Otosclerosis (Schwartze’s sign)',lab:'Schwartze’s sign',at:[-0.7,-0.6],cone:true,b:['Abnormal bone remodelling, usually starting just in front of the oval window (the fissula ante fenestram), fixes the anterior footplate of the stapes (the pinkish focus in the Overview and From middle ear view). The drum is normal. In the active (otospongiotic) phase the promontory mucosa can be hyperaemic, giving a reddish blush through the drum — Schwartze’s sign. It is seen only in a minority of patients.','Audiology: progressive conductive loss with a normal drum, a normal or shallow (type A or As) tympanogram and absent acoustic reflexes (an early “on–off” pattern is sometimes seen). Bone conduction often shows a Carhart notch, about 2 kHz. Cochlear otosclerosis can add a sensorineural loss.','Clinical: typically young adults, more often women, often with a family history; may worsen in pregnancy. Some people hear better in noise (paracusis of Willis). Options are hearing aids or stapes surgery (stapedotomy).']},
 glomus_tymp:{t:'Glomus tympanicum',lab:'Red mass',at:[0.4,-2.2],cone:true,b:['A paraganglioma arising from the tympanic plexus (Jacobson’s nerve) on the promontory. It shows as a red or purplish mass behind the inferior drum, and the whole of its edge is visible — it sits within the middle ear. It pulses with the heartbeat, as shown here. Pneumatic pressure on the drum may make it blanch (Brown’s sign).','Audiology: pulsatile tinnitus is the classic complaint, with a conductive loss as it grows. The tympanogram may show small rhythmic oscillations in time with the pulse.','Clinical: usually benign but very vascular — never biopsy or instrument a red mass behind the drum. Refer to ENT for imaging.']},
-glomus_jug:{t:'Glomus jugulare',lab:'Rising sun',at:[0.2,-3.3],b:['A paraganglioma arising from the jugular bulb that erodes up through the floor of the hypotympanum. Through the drum you see the top of a red, pulsating mass rising from below — the “rising sun” sign — but its lower edge can’t be seen, because it extends below the middle ear. Compare glomus tympanicum, whose whole edge is visible.','Audiology: pulsatile tinnitus and conductive loss; sensorineural loss if it reaches the inner ear. The tympanogram may oscillate with the pulse.','Clinical: it can involve cranial nerves IX–XII (hoarseness, swallowing problems, shoulder or tongue weakness) and the facial nerve. Refer to ENT for imaging; don’t instrument it.']}
+glomus_jug:{t:'Glomus jugulare',lab:'Rising sun',at:[0.2,-3.3],cone:true,b:['A paraganglioma arising from the jugular bulb that erodes up through the floor of the hypotympanum. Through the drum you see the top of a red, pulsating mass rising from below — the “rising sun” sign — but its lower edge can’t be seen, because it extends below the middle ear. Compare glomus tympanicum, whose whole edge is visible.','Audiology: pulsatile tinnitus and conductive loss; sensorineural loss if it reaches the inner ear. The tympanogram may oscillate with the pulse.','Clinical: it can involve cranial nerves IX–XII (hoarseness, swallowing problems, shoulder or tongue weakness) and the facial nerve. Refer to ENT for imaging; don’t instrument it.']}
 };
 
 /* ---------------- renderer, scene ---------------- */
@@ -755,11 +800,14 @@ function applyVis(){
   layerMeshes.epidermis.position.z=state.gap;layerMeshes.mucosa.position.z=-state.gap;
   $('#legend').hidden=!state.regions;
   for(const id of['t-labels','t-regions','t-layers','t-canal','t-cut','t-oss','t-ossd','t-walls'])$('#'+id).checked=state[id.slice(2)];
+  syncURL();
 }
 $('#legend').innerHTML=Object.keys(REGC).map(k=>`<div><i style="background:rgb(${REGC[k].map(v=>Math.round(v*255)).join(',')})"></i>${REGN[k]}</div>`).join('')+'<div><i style="background:#f2f2ec"></i>Malleus handle &amp; umbo</div>';
 for(const id of['t-labels','t-regions','t-layers','t-canal','t-cut','t-oss','t-ossd','t-walls'])$('#'+id).addEventListener('change',e=>{state[id.slice(2)]=e.target.checked;if(id==='t-regions')paintTM();if(id==='t-layers'&&e.target.checked&&!state.sel)select('lamina_propria');applyVis();});
-$('#r-op').addEventListener('input',e=>{tmMat.opacity=+e.target.value;$('#o-op').textContent=Math.round(e.target.value*100)+'%';});
-$('#r-gap').addEventListener('input',e=>{state.gap=+e.target.value;$('#o-gap').textContent=state.gap.toFixed(1)+' mm';applyVis();});
+function setOpacity(v){tmMat.opacity=v;$('#r-op').value=v;$('#o-op').textContent=Math.round(v*100)+'%';}
+function setGap(v){state.gap=v;$('#r-gap').value=v;$('#o-gap').textContent=v.toFixed(1)+' mm';}
+$('#r-op').addEventListener('input',e=>{setOpacity(+e.target.value);syncURL();});
+$('#r-gap').addEventListener('input',e=>{setGap(+e.target.value);applyVis();});
 $('#cond').addEventListener('change',e=>{state.cond=e.target.value;const c=CONDS[state.cond];$('#gradeRow').hidden=!c.g;state.sel=null;clearHi();applyCondition();
   if(state.cond!=='normal'&&state.view==='overview')setView('scope');showInfo(state.cond==='normal'?'tm_overview':state.cond);});
 $('#r-grade').addEventListener('input',e=>{state.grade=+e.target.value;$('#o-grade').textContent=ROMAN[state.grade-1];applyCondition();showInfo(state.cond);});
@@ -789,6 +837,7 @@ function select(id){
   paintTM();paintCav();paintCanal();
   document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-current',b.dataset.id===state.sel));
   LABELS.forEach(L=>L.el.classList.toggle('on',L.id===state.sel));
+  syncURL();
 }
 
 // picking
@@ -831,8 +880,8 @@ function setView(v){
   camera.updateProjectionMatrix();applyVis();layoutScope();
 }
 $('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v);});
-$('#ear').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.ear=+b.dataset.ear;document.querySelectorAll('#ear button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  root.scale.x=state.ear;updateCuts();setView(state.view);showInfo(state.sel||(state.cond!=='normal'?state.cond:'tm_overview'));});
+function setEar(e){state.ear=e;document.querySelectorAll('#ear button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.ear===e));root.scale.x=e;updateCuts();}
+$('#ear').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setEar(+b.dataset.ear);setView(state.view);showInfo(state.sel||(state.cond!=='normal'?state.cond:'tm_overview'));});
 
 // resize + loop
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();layoutScope();}
@@ -841,20 +890,64 @@ const tmp=new THREE.Vector3(),FRAMES={tm:tmGroup,root,mal:mInner};
 const LABEL_ORDER=LABELS.filter(L=>L.cls!=='sub').concat(LABELS.filter(L=>L.cls==='sub'));
 function updateLabels(){
   const w=stage.clientWidth,h=stage.clientHeight,vk={overview:'a',scope:'o',medial:'m'}[state.view],R=Math.min(w,h)*0.43;
-  const placed=[];
+  const placed=[];let condBox=null;
   for(const L of LABEL_ORDER){
     if(!state.labels||!L.v.includes(vk)||!groupVis[L.g]()||(state.layers&&L.g==='tm')){L.el.style.display='none';continue;}
     tmp.copy(L.p);if(L.lz)tmp.z+=layerMeshes[L.lz].position.z;FRAMES[L.f].localToWorld(tmp);tmp.project(camera);
     const x=(tmp.x*0.5+0.5)*w,y=(-tmp.y*0.5+0.5)*h;
     if(tmp.z>1||x<-20||x>w+20||y<-20||y>h+20||(state.view==='scope'&&Math.hypot(x-w/2,y-h/2)>R)){L.el.style.display='none';continue;}
     // landmark labels give way to any label already placed, so they declutter as you zoom out
-    if(L.cls==='sub'&&L.id!==state.sel&&L.w&&placed.some(r=>x-5<r[2]&&x-5+L.w>r[0]&&y-11<r[3]&&y-11+L.h>r[1])){L.el.style.display='none';continue;}
+    // and every other label gives way to the condition label (always placed first)
+    const hit=r=>L.w&&x-5<r[2]&&x-5+L.w>r[0]&&y-11<r[3]&&y-11+L.h>r[1];
+    if(L.id!==state.sel&&(L.cls==='sub'?placed.some(hit):L.id!=='cond'&&condBox&&hit(condBox))){L.el.style.display='none';continue;}
     L.el.style.display='';L.el.style.transform=`translate(${x}px,${y}px)`;
     if(!L.w){L.w=L.el.offsetWidth;L.h=L.el.offsetHeight;}
-    placed.push([x-5,y-11,x-5+L.w,y-11+L.h]);
+    placed.push([x-5,y-11,x-5+L.w,y-11+L.h]);if(L.id==='cond')condBox=placed[placed.length-1];
   }
 }
-updateCuts();applyCondition();paintCav();paintCanal();showInfo('tm_overview');setView('overview');resize();
+/* ---------------- shareable links: the whole view lives in the URL hash ---------------- */
+const SHOW=['labels','regions','layers','canal','cut','oss','ossd','walls'],VIEWS=['overview','scope','medial'];
+let ready=false,lastHash='',syncT=0;
+const r2=v=>Math.round(v*100)/100;
+function stateHash(){
+  const q=[['ear',state.ear>0?'R':'L'],['view',state.view]];
+  if(state.cond!=='normal')q.push(['cond',state.cond]);
+  if(CONDS[state.cond].g)q.push(['grade',state.grade]);
+  q.push(['show',SHOW.filter(k=>state[k]).join(',')]);
+  if(state.sel)q.push(['sel',state.sel]);
+  if(Math.abs(tmMat.opacity-0.8)>0.004)q.push(['op',r2(tmMat.opacity)]);
+  if(Math.abs(state.gap-1.1)>0.01)q.push(['gap',r2(state.gap)]);
+  q.push(['cam',[...camera.position.toArray(),...controls.target.toArray()].map(r2).join(',')]);
+  return q.map(([k,v])=>k+'='+encodeURIComponent(v).replace(/%2C/g,',')).join('&');
+}
+function writeURL(){clearTimeout(syncT);lastHash=stateHash();try{history.replaceState(null,'','#'+lastHash);}catch(e){}}
+function syncURL(){if(!ready)return;clearTimeout(syncT);syncT=setTimeout(writeURL,300);}
+function restore(hash){
+  const p=new URLSearchParams(hash.replace(/^#/,'')),num=(k,lo,hi,d)=>{const v=parseFloat(p.get(k));return Number.isFinite(v)&&v>=lo&&v<=hi?v:d;};
+  ready=false;
+  setEar(p.get('ear')==='L'?-1:1);
+  state.cond=CONDS[p.get('cond')]?p.get('cond'):'normal';$('#cond').value=state.cond;$('#gradeRow').hidden=!CONDS[state.cond].g;
+  state.grade=Math.round(num('grade',1,4,2));$('#r-grade').value=state.grade;$('#o-grade').textContent=ROMAN[state.grade-1];
+  setOpacity(num('op',0.15,1,0.8));setGap(num('gap',0,2,1.1));
+  state.sel=null;clearHi();applyCondition();
+  setView(VIEWS.includes(p.get('view'))?p.get('view'):'overview');
+  if(p.has('show')){const on=p.get('show').split(',');for(const k of SHOW)state[k]=on.includes(k);}
+  applyVis();
+  const cam=(p.get('cam')||'').split(',').map(Number);
+  if(cam.length===6&&cam.every(Number.isFinite)){camera.position.set(cam[0],cam[1],cam[2]);controls.target.set(cam[3],cam[4],cam[5]);controls.update();}
+  const sel=p.get('sel');select(INFO[sel]?sel:null);
+  lastHash=hash.replace(/^#/,'');ready=true;
+}
+controls.addEventListener('change',syncURL);
+addEventListener('hashchange',()=>{if(location.hash.slice(1)!==lastHash)restore(location.hash);});
+$('#share').addEventListener('click',async()=>{writeURL();const b=$('#share'),url=location.href;
+  try{await navigator.clipboard.writeText(url);b.textContent='Link copied';}catch(e){window.prompt('Copy this link:',url);}
+  setTimeout(()=>{b.textContent='Copy link';},2000);});
+const about=$('#about');
+$('#aboutBtn').addEventListener('click',()=>about.showModal());
+$('#aboutClose').addEventListener('click',()=>about.close());
+about.addEventListener('click',e=>{if(e.target===about)about.close();});
+paintCav();paintCanal();restore(location.hash);resize();
 renderer.setAnimationLoop(t=>{controls.update();
   const k=1+0.035*Math.max(0,Math.sin(t/1000*7.5))**3;for(const m of pulse)m.scale.copy(m.userData.s0).multiplyScalar(k);
   renderer.render(scene,camera);updateLabels();});

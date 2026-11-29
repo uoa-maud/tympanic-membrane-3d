@@ -22,6 +22,10 @@ Interactive 3D model of the ear canal, tympanic membrane and middle ear for teac
 
 Tap any structure for a short teaching note with clinical and audiology points.
 
+**Sharing a view:** the address bar keeps the whole view in its `#` part: ear, view, condition and grade, which parts are shown, the selected structure, drum opacity, layer spacing and camera angle. “Copy link” copies it, so you can bookmark a view or put it in lecture slides. For example, `#ear=R&view=scope&cond=ret_ps&grade=3` opens a right ear in the otoscope view with a Sadé grade III pocket.
+
+**About:** the About button explains how the model was made and lists the references used for the anatomy, grading scales and audiology points.
+
 ## Notes
 
 - A single static `index.html` using three.js 0.160 from jsDelivr. No build step.
