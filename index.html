@@ -63,6 +63,11 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
 .chip{font:inherit;font-size:14px;min-height:36px;padding:0 11px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-current=true]{border-color:var(--hi);background:color-mix(in srgb,var(--hi) 18%,var(--card))}
 .note{font-size:13px;color:var(--mute);margin:0}
+.ref{border-bottom:1px dotted var(--hiInk);cursor:pointer;border-radius:3px}
+.ref:hover,.ref:focus-visible{color:var(--hiInk);background:color-mix(in srgb,var(--hi) 14%,transparent);outline:none}
+#tip{position:absolute;left:0;top:0;z-index:4;pointer-events:none;font:500 13px/1.2 "IBM Plex Sans",sans-serif;color:#fff;background:rgba(10,12,16,.88);border:1px solid var(--hi);border-radius:8px;padding:5px 9px;white-space:nowrap}
+#tip[hidden]{display:none}
+.lab.hov{border-color:var(--hi)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btn{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
 .btn:focus-visible,#about button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
@@ -99,6 +104,7 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
   <section class="stage" id="stage">
     <canvas id="c" aria-label="3D model of the ear canal, tympanic membrane and middle ear"></canvas>
     <div id="labels"></div>
+    <div id="tip" hidden></div>
     <div id="scope" hidden></div>
     <div class="seg views" id="views" role="group" aria-label="Viewpoint">
       <button data-v="overview" aria-pressed="true">Overview</button><button data-v="scope" aria-pressed="false">Otoscope</button><button data-v="medial" aria-pressed="false">From middle ear</button>
@@ -144,15 +150,23 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
     <div>
       <h3>Show</h3>
       <div class="toggles">
-        <label class="tg"><input type="checkbox" id="t-labels" checked>Labels</label>
         <label class="tg"><input type="checkbox" id="t-regions">Drum regions</label>
         <label class="tg"><input type="checkbox" id="t-layers">Drum layers</label>
         <label class="tg"><input type="checkbox" id="t-canal" checked>Ear canal</label>
         <label class="tg"><input type="checkbox" id="t-cut" checked>Cut-away</label>
         <label class="tg"><input type="checkbox" id="t-oss" checked>Ossicles &amp; nerves</label>
-        <label class="tg"><input type="checkbox" id="t-ossd">Ossicle landmarks</label>
         <label class="tg"><input type="checkbox" id="t-walls" checked>Middle-ear cavity</label>
       </div>
+      <h3 style="margin-top:16px">Labels</h3>
+      <div class="toggles">
+        <label class="tg" title="Landmarks on the drum, and what you can see through it"><input type="checkbox" id="t-lbDrum" checked>Eardrum</label>
+        <label class="tg" title="Promontory, windows, jugular dome, attic, aditus, Eustachian tube, cochleariform process, pyramidal eminence"><input type="checkbox" id="t-lbMe" checked>Middle-ear landmarks</label>
+        <label class="tg"><input type="checkbox" id="t-lbOss" checked>Ossicles, tendons &amp; ligaments</label>
+        <label class="tg" title="Heads, necks, processes, crura and footplate"><input type="checkbox" id="t-ossd">Ossicle detail</label>
+        <label class="tg"><input type="checkbox" id="t-lbNerve" checked>Nerves</label>
+        <label class="tg"><input type="checkbox" id="t-lbCanal" checked>Ear canal</label>
+      </div>
+      <p class="note" style="margin-top:8px">Hover over any part, or any underlined name in the notes, to see what it is.</p>
       <div class="rng"><label for="r-op">Drum opacity</label><input type="range" id="r-op" min="0.15" max="1" step="0.01" value="0.8"><output id="o-op">80%</output></div>
       <div class="rng"><label for="r-gap">Layer spacing</label><input type="range" id="r-gap" min="0" max="2" step="0.05" value="1.1"><output id="o-gap">1.1 mm</output></div>
       <p class="note" style="margin-top:6px">The real drum is roughly 0.05–0.1 mm thick; layer spacing is exaggerated to show structure.</p>
@@ -230,6 +244,9 @@ prussak:{g:G3,t:'Prussak’s space',b:['A small space between the pars flaccida 
 malleus:{g:G3,t:'Malleus',b:['The largest ossicle. Its head and neck sit in the attic and join the incus body at the incudomalleolar joint; its handle is fixed in the drum. Suspended by the superior and anterior malleal ligaments, with the tensor tympani tendon inserting on the neck and upper handle.']},
 incus:{g:G3,t:'Incus',b:['Its body sits in the attic with the malleus head; the short process points back towards the aditus, tethered by the posterior incudal ligament. The long process runs down behind and parallel to the malleus handle and ends in the lenticular process, which joins the stapes head.','Clinical: the long process has a fragile blood supply and is the part of the chain most often eroded by chronic otitis media and retraction.']},
 ligaments:{g:G3,t:'Ossicular ligaments',b:['The chain hangs from fine mucosa-covered ligaments: the superior malleal ligament to the tegmen, the anterior malleal ligament forward towards the petrotympanic fissure, and the posterior incudal ligament into the fossa incudis. Together with the two muscle tendons they set the chain’s axis of rotation.']},
+sup_mall_lig:{g:G3,t:'Superior malleal ligament',b:['Runs from the head of the malleus up to the roof of the attic (the tegmen tympani). It helps hang the chain in place but adds little to its axis of rotation.']},
+ant_mall_lig:{g:G3,t:'Anterior malleal ligament',b:['Runs from the anterior process and neck of the malleus forward to the anterior wall, at the petrotympanic fissure; some fibres continue through the fissure towards the sphenomandibular ligament. With the posterior incudal ligament it forms the main axis about which the chain rocks.','Clinical: ossification of this ligament, or bony fixation of the malleus head in the anterior attic, fixes the malleus — a conductive loss behind a normal-looking drum.']},
+post_inc_lig:{g:G3,t:'Posterior incudal ligament',b:['Anchors the tip of the short process of the incus in the fossa incudis, on the posterior wall at the entrance to the aditus. It forms the back end of the chain’s axis of rotation.','Clinical: the short process in the fossa incudis is a key landmark for the facial nerve in mastoid surgery.']},
 is_joint:{g:G3,t:'Incudostapedial joint',b:['The lenticular process of the incus meeting the stapes head, just medial to the posterosuperior quadrant. It is often visible through a thin drum.','Clinical: if it erodes, the chain breaks — with an intact drum this can give a conductive loss of up to about 60 dB and a hypercompliant (Ad) tympanogram.']},
 stapes:{g:G3,t:'Stapes',b:['The smallest bone in the body: head, anterior and posterior crura, and a footplate held in the oval window by the annular ligament. The stapedius tendon attaches to its neck.','Clinical: in otosclerosis the footplate becomes fixed — typically a conductive loss with a Carhart notch and absent acoustic reflexes, with a normal or shallow (As) tympanogram.']},
 oval_window:{g:G3,t:'Oval window',b:['Opens into the vestibule and is closed by the stapes footplate and annular ligament. It lies in a niche posterosuperior to the promontory, just below the facial nerve.']},
@@ -310,7 +327,7 @@ function part(m,id){m.material=m.material.clone();m.userData.part=id;(objs[id]=o
 const cut=new THREE.Plane(V3(-1,0,0),0);
 const cavLocal=new THREE.Plane(V3(-0.7071,0,-0.7071),0.6),cavCut=new THREE.Plane();
 const atticLocal=new THREE.Plane(V3(0,-0.6,-0.8),3.2),atticCut=new THREE.Plane(); // opens the lateral attic wall (scutum) so the malleus head shows
-const state={ear:1,view:'overview',labels:true,regions:false,layers:false,canal:true,cut:true,oss:true,ossd:false,walls:true,sel:null,gap:1.1,cond:'normal',grade:2};
+const state={ear:1,view:'overview',lbDrum:true,lbMe:true,lbOss:true,lbNerve:true,lbCanal:true,hover:null,regions:false,layers:false,canal:true,cut:true,oss:true,ossd:false,walls:true,sel:null,gap:1.1,cond:'normal',grade:2};
 
 /* textures */
 function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;}
@@ -487,7 +504,7 @@ function condTint(v,c){
   return c;
 }
 function paintTM(){
-  const arr=tmGeo.attributes.color.array,base=state.regions?tmReg:tmNat,hi=TM_IDS.includes(state.sel)?state.sel:null;
+  const arr=tmGeo.attributes.color.array,base=state.regions?tmReg:tmNat,hi=hiOf(TM_IDS);
   const tint=state.cond==='ret_ps'?[0.35,0.5,0.75,0.9][state.grade-1]:state.cond==='ret_attic'?0.4:state.cond==='ret_general'?0.12:0;
   tmV.forEach((v,k)=>{let c=base[k];if(tint&&!state.regions&&v.rw>0){const ao=1-0.55*4*v.rw*(1-v.rw)*Math.min(1,tint*1.4);c=c.map((q,i)=>(q*(1-v.rw*tint)+[0.84,0.5,0.48][i]*v.rw*tint)*ao);}
     if(!state.regions)c=condTint(v,c);
@@ -595,7 +612,7 @@ const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar
   ossGroup.add(part(tag(taper([[-1.84,1.46,-2.75],[-2.65,1.5,-3.5],[-3.08,1.5,fpz]],0.12,0.09,sm,20),'stapes'),'posterior_crus'));
   const fpg=new THREE.CylinderGeometry(1,1,0.16,40);fpg.rotateX(Math.PI/2);fpg.scale(1.3,0.58,1);
   const fp=part(tag(new THREE.Mesh(fpg,sm),'stapes'),'footplate');fp.position.set(-1.9,1.5,fpz);ossGroup.add(fp);
-  ossGroup.add(tag(tube([[-4.8,2.6,-1.5],[-3.2,3.1,-1.3],[-1.75,3.35,-1.25],[0.4,3.5,-1.05],[2.4,3.7,-1.2],[4.4,3.9,-1.6]],0.11,std(0xf2d45c,{roughness:0.4}),60),'chorda_tympani'));
+  ossGroup.add(tag(tube([[-4.8,2.6,-1.5],[-3.2,3.1,-1.4],[-1.75,3.4,-1.5],[0.4,3.55,-1.5],[2.4,3.75,-1.45],[4.4,3.9,-1.6]],0.11,std(0xf2d45c,{roughness:0.4}),60),'chorda_tympani'));
   const cz=wallZ(1.4,2.55);
   // tensor tympani: the tendon leaves the muscle, turns about 90° round the cochleariform process and fans out on the malleus;
   // the muscle swells gradually from the tendon, so there is no visible seam
@@ -606,12 +623,12 @@ const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar
   { // cochleariform process: a small bony pulley on the inside of the tendon's turn, rooted in the medial wall
     const dm=curve([J,[2.1,2.75,cz+0.06],[4,3.2,-4.4],[6.5,3.4,-5.0]]).getTangentAt(0),dt=curve([J,[0.9,3.0,-1.7],[0.42,3.35,-0.72]]).getTangentAt(0);
     const n=dm.clone().cross(dt).normalize(),C=V3(...J).addScaledVector(dm.clone().add(dt).normalize(),0.27),a=C.clone().addScaledVector(n,0.3),b=C.clone().addScaledVector(n,-0.3);
-    const cb=bone(0xe8dccb),peg=part(tag(prof([[a.x,a.y,a.z],[C.x,C.y,C.z],[b.x,b.y,b.z]],(s,L)=>0.14*capIn(s,0.14)*capOut(s,L,0.14),cb,24,16),'tensor_tympani'),'cochleariform');ossGroup.add(peg);
+    const cb=bone(0xd9cbb0),peg=part(tag(prof([[a.x,a.y,a.z],[C.x,C.y,C.z],[b.x,b.y,b.z]],(s,L)=>0.14*capIn(s,0.14)*capOut(s,L,0.14),cb,24,16),'tensor_tympani'),'cochleariform');ossGroup.add(peg);
     ossGroup.add(part(tag(prof([[C.x,C.y,C.z],[C.x+0.05,C.y-0.05,(C.z+cz)/2],[C.x+0.1,C.y-0.1,cz-0.25]],(s,L)=>(0.12+0.12*ss(0,L,s))*capOut(s,L,0.2),cb,20,16),'tensor_tympani'),'cochleariform'));
   }
   const pz=wallZ(-3.5,1.7);
   // pyramidal eminence: a hollow bony cone rising out of the wall, its base buried in the bone, the tendon emerging from its rounded apex
-  ossGroup.add(part(tag(prof([[-4.75,1.6,pz-0.75],[-3.9,1.63,pz-0.2],[-3.05,1.65,pz+0.12]],(s,L)=>Math.max(0.13,(0.2+0.65*(1-s/L)**1.6)*capOut(s,L,0.2))*capIn(s,0.6),bone(0xe8dccb),40),'stapedius'),'pyramidal'));
+  ossGroup.add(part(tag(prof([[-4.75,1.6,pz-0.75],[-3.9,1.63,pz-0.2],[-3.05,1.65,pz+0.12]],(s,L)=>Math.max(0.13,(0.2+0.65*(1-s/L)**1.6)*capOut(s,L,0.2))*capIn(s,0.6),bone(0xd9cbb0),40),'stapedius'),'pyramidal'));
   ossGroup.add(part(tag(prof([[-3.45,1.64,pz+0.02],[-3.0,1.65,pz+0.2],[-2.5,1.55,-3.0],[-1.95,1.47,-2.73]],(s,L)=>0.09+0.05*ss(L-0.3,L,s),tendonMat(),40,14),'stapedius'),'stapedius_tendon'));
   // stapedius muscle belly: in its own canal behind the wall, beside (anteromedial to) the descending facial nerve, narrowing into the tendon inside the eminence
   ossGroup.add(tag(prof([[-3.45,1.64,pz+0.02],[-4.15,1.5,-4.75],[-4.05,0.4,-4.8],[-3.9,-1.0,-4.85],[-3.85,-2.6,-4.8]],(s,L)=>(0.095+0.15*ss(0.2,1.3,s)+0.13*ss(1.3,L-0.6,s))*capOut(s,L,0.4),muscleMat(),80),'stapedius'));
@@ -662,15 +679,15 @@ const cavIn=tag(new THREE.Mesh(cavGeo,mucMat),'cavity'),cavOut=tag(new THREE.Mes
 { // ossicular ligaments: rooted inside the ossicle, slim in the middle, fanning out where they blend into bone at each end
   const hit=new THREE.Mesh(cavGeo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})),rc=new THREE.Raycaster();
   const ligMat=new THREE.MeshPhysicalMaterial({color:0xf4e2da,map:tendonTex.map,bumpMap:tendonTex.bump,bumpScale:0.2,roughness:0.35,clearcoat:0.5,clearcoatRoughness:0.25});
-  const lig=(parent,from,via,dir,r0,r1)=>{const d=V3(...dir).normalize();rc.set(V3(...via),d);const h=rc.intersectObject(hit,false)[0];if(!h)return;
+  const lig=(id,parent,from,via,dir,r)=>{const d=V3(...dir).normalize();rc.set(V3(...via),d);const h=rc.intersectObject(hit,false)[0];if(!h)return;
     const e=h.point.clone().addScaledVector(d,0.05),m=V3(...via).lerp(e,0.5);
-    parent.add(tag(prof([from,via,[m.x,m.y,m.z],[e.x,e.y,e.z]],(s,L)=>r0+0.08*(1-ss(0,0.5,s))+r1*Math.max(0,(s-L+0.9)/0.9)**2,ligMat,40,14),'ligaments'));};
-  lig(mInner,[0.25,6.85,-2.1],[0.27,7.25,-2.15],[0.05,1,-0.15],0.11,0.12);     // superior malleal ligament → tegmen
-  lig(mInner,[1.55,4.08,-1.22],[2.0,4.12,-1.27],[1,0.07,-0.08],0.08,0.1);     // anterior malleal ligament → towards the petrotympanic fissure
-  lig(ossGroup,[-3.35,5.97,-2.9],[-3.8,5.85,-2.96],[-1,-0.7,-0.2],0.1,0.12);  // posterior incudal ligament → fossa incudis
+    const mesh=tag(prof([from,via,[m.x,m.y,m.z],[e.x,e.y,e.z]],(s,L)=>r*(1+0.3*ss(L-0.5,L,s)),ligMat.clone(),40,14),id);(objs.ligaments=objs.ligaments||[]).push(mesh);parent.add(mesh);};
+  lig('sup_mall_lig',mInner,[0.25,6.85,-2.1],[0.27,7.25,-2.15],[0.05,1,-0.15],0.11);     // → tegmen
+  lig('ant_mall_lig',mInner,[1.55,4.08,-1.22],[2.0,4.12,-1.27],[1,0.07,-0.08],0.075);    // → petrotympanic fissure
+  lig('post_inc_lig',ossGroup,[-3.4,5.97,-2.9],[-3.8,5.85,-2.96],[-1,-0.7,-0.2],0.1);    // → fossa incudis
 }
 const CAV_IDS=['promontory','round_window','oval_window','mesotympanum','epitympanum','hypotympanum'];
-function paintCav(){const a=cavGeo.attributes.color.array,hi=CAV_IDS.includes(state.sel)?state.sel:null;
+function paintCav(){const a=cavGeo.attributes.color.array,hi=hiOf(CAV_IDS);
   const sch=state.cond==='otoscl';
   cavBase.forEach((c,k)=>{let o=c;if(sch){const v=cavV[k],w=0.75*Math.exp(-((v.x-0.1)**2/5+(v.y+0.7)**2/4))*ss(-3.0,-3.6,v.z);o=mix(o,[1.0,0.42,0.40],w);}if(hi)o=cavV[k].zone===hi?c.map((q,i)=>q*0.35+ACC[i]*0.65):c.map(q=>q*0.6);a[k*3]=o[0];a[k*3+1]=o[1];a[k*3+2]=o[2];});cavGeo.attributes.color.needsUpdate=true;}
 {
@@ -717,7 +734,7 @@ function erodeScutum(){ // notch the canal rim upward over the attic for Tos III
 }
 function canalMatch(v,hi){switch(hi){case'ear_canal':return true;case'cartilaginous':return v.z>17;case'bony':return v.z<=17;case'isthmus':return Math.abs(v.z-15.5)<1.3;case'anterior_recess':return v.blend&&v.x>1.2&&v.y<-0.3;}return false;}
 const CANAL_IDS=['ear_canal','cartilaginous','bony','isthmus','anterior_recess'];
-function paintCanal(){const a=canalGeo.attributes.color.array,hi=CANAL_IDS.includes(state.sel)?state.sel:null;
+function paintCanal(){const a=canalGeo.attributes.color.array,hi=hiOf(CANAL_IDS);
   canalBase.forEach((c,k)=>{let o=c;if(hi)o=canalMatch(canalV[k],hi)?c.map((q,i)=>q*0.35+ACC[i]*0.65):c.map(q=>q*0.6);a[k*3]=o[0];a[k*3+1]=o[1];a[k*3+2]=o[2];});canalGeo.attributes.color.needsUpdate=true;}
 const canalMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.55,side:THREE.DoubleSide,clippingPlanes:[cut]});
 const canalMesh=tag(new THREE.Mesh(canalGeo,canalMat),'canal');canalGroup.add(canalMesh);
@@ -804,67 +821,71 @@ function applyCondition(){
 /* ---------------- labels ---------------- */
 const S=(x,y,dz=0.12)=>({s:[x,y,dz],p:V3(x,y,0)});
 const LABELS=[
-  {id:'cond',l:'',f:'tm',...S(0,0),v:'oa',g:'cond',cls:'cond'},
-  {id:'pars_flaccida',l:'Pars flaccida',f:'tm',...S(-0.1,4.0),v:'o',g:'tm'},
-  {id:'malleolar_folds',l:'Malleolar fold',f:'tm',...S(1.6,foldY(1.6)),v:'o',g:'tm'},
-  {id:'lateral_process',l:'Lateral process',f:'tm',...S(LP.x,LP.y,0.3),v:'o',g:'tm'},
-  {id:'manubrium',l:'Handle of malleus',f:'tm',...S(0.3,1.4),v:'o',g:'tm'},
-  {id:'umbo',l:'Umbo',f:'tm',...S(U.x,U.y),v:'oa',g:'tm'},
-  {id:'cone_of_light',l:'Cone of light',f:'tm',...S(U.x+1.9*Math.cos(CL),U.y+1.9*Math.sin(CL)),v:'o',g:'cone'},
-  {id:'q_as',l:'Anterosuperior',f:'tm',...S(2.7,1.0),v:'o',g:'tm'},
-  {id:'q_ai',l:'Anteroinferior',f:'tm',...S(1.2,-3.0),v:'o',g:'tm'},
-  {id:'q_ps',l:'Posterosuperior',f:'tm',...S(-2.6,2.2),v:'o',g:'tm'},
-  {id:'q_pi',l:'Posteroinferior',f:'tm',...S(-2.2,-2.0),v:'o',g:'tm'},
-  {id:'pars_tensa',l:'Pars tensa',f:'tm',...S(-2.4,-1.0),v:'a',g:'tm'},
-  {id:'annulus',l:'Annulus',f:'tm',p:V3(A*Math.cos(3.6),B*Math.sin(3.6),0.4),v:'oa',g:'tm'},
-  {id:'notch_rivinus',l:'Notch of Rivinus',f:'tm',p:V3(-0.6,B+0.25,0.2),v:'o',g:'tm'},
-  {id:'is_joint',l:'Incudostapedial joint',f:'tm',p:V3(-1.8,1.45,-2.3),v:'o',g:'oss'},
-  {id:'epidermis',l:'Outer layer',f:'tm',p:V3(-3.4,-2.6,0),v:'a',g:'layers',lz:'epidermis'},
-  {id:'lamina_propria',l:'Fibrous layer',f:'tm',p:V3(-4.1,0.2,0),v:'a',g:'layers',lz:'lamina_propria'},
-  {id:'mucosa',l:'Mucosal layer',f:'tm',p:V3(-3.3,2.8,0),v:'a',g:'layers',lz:'mucosa'},
-  {id:'malleus',l:'Malleus',f:'tm',p:V3(0.25,7.2,-2.1),v:'am',g:'oss'},
-  {id:'incus',l:'Incus',f:'tm',p:V3(-2.6,6.6,-2.9),v:'am',g:'oss'},
-  {id:'stapes',l:'Stapes',f:'tm',p:V3(-1.9,1.5,-3.8),v:'am',g:'oss'},
-  {id:'chorda_tympani',l:'Chorda tympani',f:'tm',p:V3(-4.7,2.6,-1.5),v:'am',g:'oss'},
-  {id:'tensor_tympani',l:'Tensor tympani',f:'tm',p:V3(3.5,3.1,-4.1),v:'am',g:'oss'},
-  {id:'stapedius',l:'Stapedius',f:'tm',p:V3(-3.6,1.2,-4.0),v:'m',g:'oss'},
-  {id:'ligaments',l:'Malleal ligament',f:'tm',p:V3(3.8,4.3,-1.4),v:'m',g:'oss'},
-  // optional ossicle and tendon landmarks (Show → Ossicle landmarks)
-  {id:'malleus_head',l:'Head',f:'mal',p:V3(1.25,5.9,-1.6),v:'am',g:'ossd',cls:'sub'},
-  {id:'malleus_neck',l:'Neck',f:'mal',p:V3(0.75,4.3,-1.4),v:'am',g:'ossd',cls:'sub'},
-  {id:'anterior_process',l:'Anterior process',f:'mal',p:V3(1.8,4.1,-1.25),v:'am',g:'ossd',cls:'sub'},
-  {id:'lateral_process',l:'Lateral process',f:'mal',p:V3(LP.x+0.35,LP.y,surfZ(LP.x,LP.y)-0.36),v:'am',g:'ossd',cls:'sub'},
-  {id:'manubrium',l:'Handle',f:'mal',p:V3(0.55,1.0,surfZ(0.3,1.0)-0.24),v:'am',g:'ossd',cls:'sub'},
-  {id:'incus_body',l:'Body',f:'tm',p:V3(-1.5,6.3,-2.4),v:'am',g:'ossd',cls:'sub'},
-  {id:'incus_short',l:'Short process',f:'tm',p:V3(-3.4,6.0,-2.9),v:'am',g:'ossd',cls:'sub'},
-  {id:'incus_long',l:'Long process',f:'tm',p:V3(-1.65,3.2,-2.2),v:'am',g:'ossd',cls:'sub'},
-  {id:'lenticular',l:'Lenticular process',f:'tm',p:V3(-1.78,1.7,-2.0),v:'am',g:'ossd',cls:'sub'},
-  {id:'stapes_head',l:'Head',f:'tm',p:V3(-1.82,1.2,-2.65),v:'am',g:'ossd',cls:'sub'},
-  {id:'anterior_crus',l:'Anterior crus',f:'tm',p:V3(-1.0,1.5,-3.5),v:'am',g:'ossd',cls:'sub'},
-  {id:'posterior_crus',l:'Posterior crus',f:'tm',p:V3(-2.7,1.5,-3.5),v:'am',g:'ossd',cls:'sub'},
-  {id:'footplate',l:'Footplate',f:'tm',p:V3(-1.9,1.15,-3.95),v:'am',g:'ossd',cls:'sub'},
-  {id:'tt_tendon',l:'Tensor tympani tendon',f:'mal',p:V3(0.9,3.0,-1.7),v:'am',g:'ossd',cls:'sub'},
-  {id:'cochleariform',l:'Cochleariform process',f:'tm',p:V3(1.4,2.3,-3.9),v:'am',g:'ossd',cls:'sub'},
-  {id:'stapedius_tendon',l:'Stapedius tendon',f:'tm',p:V3(-2.5,1.55,-3.0),v:'am',g:'ossd',cls:'sub'},
-  {id:'pyramidal',l:'Pyramidal eminence',f:'tm',p:V3(-3.9,1.65,-3.8),v:'am',g:'ossd',cls:'sub'},
-  {id:'ligaments',l:'Superior malleal lig.',f:'mal',p:V3(0.35,7.6,-2.3),v:'am',g:'ossd',cls:'sub'},
-  {id:'ligaments',l:'Posterior incudal lig.',f:'tm',p:V3(-4.5,5.35,-3.1),v:'am',g:'ossd',cls:'sub'},
-  {id:'promontory',l:'Promontory',f:'tm',p:V3(0.1,-0.7,wallZ(0.1,-0.7)+0.1),v:'a',g:'walls'},
-  {id:'hypotympanum',l:'Jugular dome',f:'tm',p:V3(-1,-5.2,-2.8),v:'a',g:'walls'},
-  {id:'facial_nerve',l:'Facial nerve',f:'tm',p:V3(-4.4,-0.5,-3.3),v:'m',g:'walls'},
-  {id:'eustachian',l:'Eustachian tube',f:'tm',p:V3(11,-1.6,-7.2),v:'a',g:'walls'},
-  {id:'epitympanum',l:'Attic',f:'tm',p:V3(-3.4,7.0,-3.8),v:'a',g:'walls'},
-  {id:'aditus',l:'Aditus',f:'tm',p:V3(-6.6,6.9,-2.9),v:'a',g:'walls'},
-  {id:'ear_canal',l:'Ear canal',f:'root',p:V3(0,-4.6,27),v:'a',g:'canal'},
-  {id:'cartilaginous',l:'Cartilaginous part',f:'root',p:V3(0,4.3,21),v:'a',g:'canal'},
-  {id:'bony',l:'Bony part',f:'root',p:V3(0,-3.8,9),v:'a',g:'canal'},
-  {id:'isthmus',l:'Isthmus',f:'root',p:V3(0,3.8,15),v:'a',g:'canal'},
-  {id:'anterior_recess',l:'Anterior recess',f:'tm',p:V3(3.5,-2.7,0.3),v:'a',g:'canal'}
+  {id:'cond',l:'',f:'tm',...S(0,0),v:'oa',g:'cond',cls:'cond',lg:'cond'},
+  {id:'pars_flaccida',l:'Pars flaccida',f:'tm',...S(-0.1,4.0),v:'o',g:'tm',lg:'drum'},
+  {id:'malleolar_folds',l:'Malleolar fold',f:'tm',...S(1.6,foldY(1.6)),v:'o',g:'tm',lg:'drum'},
+  {id:'lateral_process',l:'Lateral process',f:'tm',...S(LP.x,LP.y,0.3),v:'o',g:'tm',lg:'drum'},
+  {id:'manubrium',l:'Handle of malleus',f:'tm',...S(0.3,1.4),v:'o',g:'tm',lg:'drum'},
+  {id:'umbo',l:'Umbo',f:'tm',...S(U.x,U.y),v:'oa',g:'tm',lg:'drum'},
+  {id:'cone_of_light',l:'Cone of light',f:'tm',...S(U.x+1.9*Math.cos(CL),U.y+1.9*Math.sin(CL)),v:'o',g:'cone',lg:'drum'},
+  {id:'q_as',l:'Anterosuperior',f:'tm',...S(2.7,1.0),v:'o',g:'tm',lg:'drum'},
+  {id:'q_ai',l:'Anteroinferior',f:'tm',...S(1.2,-3.0),v:'o',g:'tm',lg:'drum'},
+  {id:'q_ps',l:'Posterosuperior',f:'tm',...S(-2.6,2.2),v:'o',g:'tm',lg:'drum'},
+  {id:'q_pi',l:'Posteroinferior',f:'tm',...S(-2.2,-2.0),v:'o',g:'tm',lg:'drum'},
+  {id:'pars_tensa',l:'Pars tensa',f:'tm',...S(-2.4,-1.0),v:'a',g:'tm',lg:'drum'},
+  {id:'annulus',l:'Annulus',f:'tm',p:V3(A*Math.cos(3.6),B*Math.sin(3.6),0.4),v:'oa',g:'tm',lg:'drum'},
+  {id:'notch_rivinus',l:'Notch of Rivinus',f:'tm',p:V3(-0.6,B+0.25,0.2),v:'o',g:'tm',lg:'drum'},
+  {id:'is_joint',l:'Incudostapedial joint',f:'tm',p:V3(-1.8,1.45,-2.3),v:'o',g:'oss',lg:'drum'},
+  {id:'epidermis',l:'Outer layer',f:'tm',p:V3(-3.4,-2.6,0),v:'a',g:'layers',lz:'epidermis',lg:'drum'},
+  {id:'lamina_propria',l:'Fibrous layer',f:'tm',p:V3(-4.1,0.2,0),v:'a',g:'layers',lz:'lamina_propria',lg:'drum'},
+  {id:'mucosa',l:'Mucosal layer',f:'tm',p:V3(-3.3,2.8,0),v:'a',g:'layers',lz:'mucosa',lg:'drum'},
+  {id:'malleus',l:'Malleus',f:'tm',p:V3(0.25,7.2,-2.1),v:'am',g:'oss',lg:'oss'},
+  {id:'incus',l:'Incus',f:'tm',p:V3(-2.6,6.6,-2.9),v:'am',g:'oss',lg:'oss'},
+  {id:'stapes',l:'Stapes',f:'tm',p:V3(-1.9,1.5,-3.8),v:'am',g:'oss',lg:'oss'},
+  {id:'chorda_tympani',l:'Chorda tympani',f:'tm',p:V3(-4.7,2.6,-1.5),v:'am',g:'oss',lg:'nerve'},
+  {id:'tensor_tympani',l:'Tensor tympani',f:'tm',p:V3(3.5,3.1,-4.1),v:'am',g:'oss',lg:'oss'},
+  {id:'stapedius',l:'Stapedius',f:'tm',p:V3(-3.6,1.2,-4.0),v:'m',g:'oss',lg:'oss'},
+  {id:'sup_mall_lig',l:'Superior malleal ligament',f:'mal',p:V3(0.35,7.6,-2.3),v:'am',g:'oss',cls:'sub',lg:'oss'},
+  {id:'ant_mall_lig',l:'Anterior malleal ligament',f:'mal',p:V3(3.6,4.25,-1.4),v:'am',g:'oss',cls:'sub',lg:'oss'},
+  {id:'post_inc_lig',l:'Posterior incudal ligament',f:'tm',p:V3(-4.5,5.35,-3.1),v:'am',g:'oss',cls:'sub',lg:'oss'},
+  {id:'oval_window',l:'Oval window',f:'tm',p:V3(-2.5,0.95,wallZ(-2.5,0.95)+0.2),v:'a',g:'walls',cls:'sub',lg:'me'},
+  {id:'round_window',l:'Round window',f:'tm',p:V3(-2.7,-2.9,wallZ(-2.7,-2.9)+0.2),v:'a',g:'walls',cls:'sub',lg:'me'},
+  // ossicle detail (Labels → Ossicle detail)
+  {id:'malleus_head',l:'Head',f:'mal',p:V3(1.25,5.9,-1.6),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
+  {id:'malleus_neck',l:'Neck',f:'mal',p:V3(0.75,4.3,-1.4),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
+  {id:'anterior_process',l:'Anterior process',f:'mal',p:V3(1.8,4.1,-1.25),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
+  {id:'lateral_process',l:'Lateral process',f:'mal',p:V3(LP.x+0.35,LP.y,surfZ(LP.x,LP.y)-0.36),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
+  {id:'manubrium',l:'Handle',f:'mal',p:V3(0.55,1.0,surfZ(0.3,1.0)-0.24),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
+  {id:'incus_body',l:'Body',f:'tm',p:V3(-1.5,6.3,-2.4),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
+  {id:'incus_short',l:'Short process',f:'tm',p:V3(-3.4,6.0,-2.9),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
+  {id:'incus_long',l:'Long process',f:'tm',p:V3(-1.65,3.2,-2.2),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
+  {id:'lenticular',l:'Lenticular process',f:'tm',p:V3(-1.78,1.7,-2.0),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
+  {id:'stapes_head',l:'Head',f:'tm',p:V3(-1.82,1.2,-2.65),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
+  {id:'anterior_crus',l:'Anterior crus',f:'tm',p:V3(-1.0,1.5,-3.5),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
+  {id:'posterior_crus',l:'Posterior crus',f:'tm',p:V3(-2.7,1.5,-3.5),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
+  {id:'footplate',l:'Footplate',f:'tm',p:V3(-1.9,1.15,-3.95),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
+  {id:'tt_tendon',l:'Tensor tympani tendon',f:'mal',p:V3(0.9,3.0,-1.7),v:'am',g:'oss',cls:'sub',lg:'oss'},
+  {id:'cochleariform',l:'Cochleariform process',f:'tm',p:V3(1.4,2.3,-3.9),v:'am',g:'oss',cls:'sub',lg:'me'},
+  {id:'stapedius_tendon',l:'Stapedius tendon',f:'tm',p:V3(-2.5,1.55,-3.0),v:'am',g:'oss',cls:'sub',lg:'oss'},
+  {id:'pyramidal',l:'Pyramidal eminence',f:'tm',p:V3(-3.9,1.65,-3.8),v:'am',g:'oss',cls:'sub',lg:'me'},
+  {id:'promontory',l:'Promontory',f:'tm',p:V3(0.1,-0.7,wallZ(0.1,-0.7)+0.1),v:'a',g:'walls',lg:'me'},
+  {id:'hypotympanum',l:'Jugular dome',f:'tm',p:V3(-1,-5.2,-2.8),v:'a',g:'walls',lg:'me'},
+  {id:'facial_nerve',l:'Facial nerve',f:'tm',p:V3(-4.4,-0.5,-3.3),v:'m',g:'walls',lg:'nerve'},
+  {id:'eustachian',l:'Eustachian tube',f:'tm',p:V3(11,-1.6,-7.2),v:'a',g:'walls',lg:'me'},
+  {id:'epitympanum',l:'Attic',f:'tm',p:V3(-3.4,7.0,-3.8),v:'a',g:'walls',lg:'me'},
+  {id:'aditus',l:'Aditus',f:'tm',p:V3(-6.6,6.9,-2.9),v:'a',g:'walls',lg:'me'},
+  {id:'ear_canal',l:'Ear canal',f:'root',p:V3(0,-4.6,27),v:'a',g:'canal',lg:'canal'},
+  {id:'cartilaginous',l:'Cartilaginous part',f:'root',p:V3(0,4.3,21),v:'a',g:'canal',lg:'canal'},
+  {id:'bony',l:'Bony part',f:'root',p:V3(0,-3.8,9),v:'a',g:'canal',lg:'canal'},
+  {id:'isthmus',l:'Isthmus',f:'root',p:V3(0,3.8,15),v:'a',g:'canal',lg:'canal'},
+  {id:'anterior_recess',l:'Anterior recess',f:'tm',p:V3(3.5,-2.7,0.3),v:'a',g:'canal',lg:'canal'}
 ];
 const labelBox=$('#labels');
 for(const L of LABELS){const b=document.createElement('button');b.className='lab'+(L.cls?' '+L.cls:'');b.textContent=L.l;b.addEventListener('click',()=>L.id==='cond'?showInfo(state.cond):select(L.id));labelBox.appendChild(b);L.el=b;}
 
 /* ---------------- UI ---------------- */
+const TOGGLES=['regions','layers','canal','cut','oss','walls','lbDrum','lbMe','lbOss','ossd','lbNerve','lbCanal'];
+const LABEL_KEY={drum:'lbDrum',me:'lbMe',oss:'lbOss',ossd:'ossd',nerve:'lbNerve',canal:'lbCanal'};
 const groupVis={tm:()=>true,layers:()=>state.layers,oss:()=>state.oss,ossd:()=>state.oss&&state.ossd,walls:()=>state.walls,canal:()=>state.canal,cond:()=>state.cond!=='normal',cone:coneOn};
 function applyVis(){
   canalGroup.visible=state.canal;ossGroup.visible=state.oss;wallsGroup.visible=state.walls;
@@ -874,11 +895,11 @@ function applyVis(){
   const cc=state.cut?[cavCut,atticCut]:[];mucMat.clippingPlanes=cc;boneOut.clippingPlanes=cc;fluidMat.clippingPlanes=[fluidPlane,...cc];
   layerMeshes.epidermis.position.z=state.gap;layerMeshes.mucosa.position.z=-state.gap;
   $('#legend').hidden=!state.regions;
-  for(const id of['t-labels','t-regions','t-layers','t-canal','t-cut','t-oss','t-ossd','t-walls'])$('#'+id).checked=state[id.slice(2)];
+  for(const k of TOGGLES)$('#t-'+k).checked=state[k];
   syncURL();
 }
 $('#legend').innerHTML=Object.keys(REGC).map(k=>`<div><i style="background:rgb(${REGC[k].map(v=>Math.round(v*255)).join(',')})"></i>${REGN[k]}</div>`).join('')+'<div><i style="background:#f2f2ec"></i>Malleus handle &amp; umbo</div>';
-for(const id of['t-labels','t-regions','t-layers','t-canal','t-cut','t-oss','t-ossd','t-walls'])$('#'+id).addEventListener('change',e=>{state[id.slice(2)]=e.target.checked;if(id==='t-regions')paintTM();if(id==='t-layers'&&e.target.checked&&!state.sel)select('lamina_propria');applyVis();});
+for(const k of TOGGLES)$('#t-'+k).addEventListener('change',e=>{state[k]=e.target.checked;if(k==='regions')paintTM();if(k==='layers'&&e.target.checked&&!state.sel)select('lamina_propria');applyVis();});
 function setOpacity(v){tmMat.opacity=v;$('#r-op').value=v;$('#o-op').textContent=Math.round(v*100)+'%';}
 function setGap(v){state.gap=v;$('#r-gap').value=v;$('#o-gap').textContent=v.toFixed(1)+' mm';}
 $('#r-op').addEventListener('input',e=>{setOpacity(+e.target.value);syncURL();});
@@ -891,27 +912,51 @@ const groups={};for(const id in INFO)(groups[INFO[id].g]=groups[INFO[id].g]||[])
 $('#idx').innerHTML=Object.keys(groups).map(g=>`<div><h3>${g}</h3><div class="chips">${groups[g].map(id=>`<button class="chip" data-id="${id}">${INFO[id].t.replace(/ \(.*\)/,'')}</button>`).join('')}</div></div>`).join('');
 $('#idx').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)select(b.dataset.id);});
 
-const para=p=>p.startsWith('Clinical:')||p.startsWith('Audiology:')?`<p class="clin"><strong>${p.split(':')[0]}:</strong>${p.slice(p.indexOf(':')+1)}</p>`:`<p>${p}</p>`;
+// structure names in the notes become hover/click links to the part
+const TERMS={pars_tensa:['pars tensa'],pars_flaccida:['pars flaccida','Shrapnell’s membrane'],malleolar_folds:['malleolar folds','malleolar fold'],
+  lateral_process:['lateral process of the malleus','lateral process','short process of the malleus'],manubrium:['handle of the malleus','handle of malleus','malleus handle'],umbo:['umbo'],
+  cone_of_light:['cone of light','light reflex'],q_as:['anterosuperior quadrant'],q_ai:['anteroinferior quadrant'],q_ps:['posterosuperior quadrant'],q_pi:['posteroinferior quadrant'],
+  annulus:['fibrocartilaginous annulus','annulus'],notch_rivinus:['notch of Rivinus'],lamina_propria:['lamina propria','fibrous layer'],
+  ear_canal:['ear canal'],cartilaginous:['cartilaginous canal'],bony:['bony canal'],isthmus:['isthmus'],anterior_recess:['anterior recess'],
+  epitympanum:['epitympanum','attic'],mesotympanum:['mesotympanum'],hypotympanum:['hypotympanum','jugular bulb'],prussak:['Prussak’s space'],
+  malleus:['malleus'],incus:['incus'],stapes:['stapes'],is_joint:['incudostapedial joint'],oval_window:['oval window'],round_window:['round window'],promontory:['promontory'],
+  facial_nerve:['facial nerve'],chorda_tympani:['chorda tympani'],tensor_tympani:['tensor tympani'],stapedius:['stapedius'],eustachian:['Eustachian tube'],aditus:['aditus'],
+  malleus_head:['head of the malleus','malleus head'],malleus_neck:['neck of the malleus','malleus neck'],anterior_process:['anterior process'],
+  incus_body:['body of the incus','incus body'],incus_short:['short process of the incus','short process'],incus_long:['long process of the incus','long process'],
+  lenticular:['lenticular process'],stapes_head:['head of the stapes','stapes head'],anterior_crus:['anterior crus'],posterior_crus:['posterior crus'],footplate:['footplate'],
+  tt_tendon:['tensor tympani tendon'],cochleariform:['cochleariform process'],stapedius_tendon:['stapedius tendon'],pyramidal:['pyramidal eminence'],
+  sup_mall_lig:['superior malleal ligament'],ant_mall_lig:['anterior malleal ligament'],post_inc_lig:['posterior incudal ligament']};
+const TERM_ID={},TERM_RE=(()=>{const all=[];for(const id in TERMS)for(const t of TERMS[id]){TERM_ID[t.toLowerCase()]=id;all.push(t);}
+  all.sort((a,b)=>b.length-a.length);return new RegExp('(?<![\\w-])('+all.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\w-])','gi');})();
+const linkify=(txt,self)=>txt.replace(TERM_RE,m=>{const id=TERM_ID[m.toLowerCase()];return id===self?m:`<span class="ref" data-id="${id}" tabindex="0">${m}</span>`;});
+const para=(p,self)=>{p=linkify(p,self);return para0(p);};
+const para0=p=>p.startsWith('Clinical:')||p.startsWith('Audiology:')?`<p class="clin"><strong>${p.split(':')[0]}:</strong>${p.slice(p.indexOf(':')+1)}</p>`:`<p>${p}</p>`;
 function showInfo(id){
   if(CONDS[id]&&id!=='normal'){const c=CONDS[id];let h=`<p class="grp">Condition · ${state.ear>0?'right':'left'} ear</p><h2>${c.t}</h2>`;
     if(c.g)h+=`<p class="grade"><strong>${c.scale} ${c.g[state.grade-1]}</strong></p>`;
     if(holePct)h+=`<p class="grade">About <strong>${holePct}%</strong> of the pars tensa is missing.</p>`;
-    $('#info').innerHTML=h+c.b.map(para).join('');return;}
-  const it=INFO[id]||INFO.tm_overview;let body=it.b.map(para).join('');
+    $('#info').innerHTML=h+c.b.map(p=>para(p)).join('');return;}
+  const it=INFO[id]||INFO.tm_overview;let body=it.b.map(p=>para(p,id)).join('');
   if(id==='cone_of_light')body+=`<p class="clin">Showing a <strong>${state.ear>0?'right':'left'}</strong> ear — the reflex is at about ${state.ear>0?'5':'7'} o’clock.${!coneOn()?' It is hidden with this condition.':''}</p>`;
   $('#info').innerHTML=`<p class="grp">${it.g}</p><h2>${it.t}</h2>${body}`;
 }
 function clearHi(){for(const k in objs)for(const m of objs[k])if(m.material&&m.material.emissive)m.material.emissive.setHex(0);}
+const hiOf=ids=>[state.hover,state.sel].find(i=>i&&ids.includes(i))||null; // the part to tint in a vertex-painted mesh: hover wins
+function applyHi(){
+  clearHi();
+  const glow=(id,k)=>{if(id&&objs[id])for(const m of objs[id])if(m.material&&m.material.emissive){m.material.emissive.setHex(0x1aa6b4);m.material.emissiveIntensity=k;}};
+  glow(state.sel,0.9);if(state.hover!==state.sel)glow(state.hover,0.55);
+  paintTM();paintCav();paintCanal();
+  LABELS.forEach(L=>{L.el.classList.toggle('on',L.id===state.sel);L.el.classList.toggle('hov',L.id===state.hover&&L.id!==state.sel);});
+}
+function setHover(id){id=id||null;if(id===state.hover)return;state.hover=id;applyHi();}
 function select(id){
   state.sel=state.sel===id?null:id;
   if(['epidermis','lamina_propria','mucosa'].includes(state.sel)&&!state.layers){state.layers=true;applyVis();}
   if(state.sel&&INFO[state.sel]&&INFO[state.sel].g===G4&&!(state.ossd&&state.oss)){state.ossd=state.oss=true;applyVis();}
   showInfo(state.sel||(state.cond!=='normal'?state.cond:'tm_overview'));
-  clearHi();
-  if(state.sel&&objs[state.sel])for(const m of objs[state.sel])if(m.material&&m.material.emissive){m.material.emissive.setHex(0x1aa6b4);m.material.emissiveIntensity=0.9;}
-  paintTM();paintCav();paintCanal();
+  state.hover=null;applyHi();
   document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-current',b.dataset.id===state.sel));
-  LABELS.forEach(L=>L.el.classList.toggle('on',L.id===state.sel));
   syncURL();
 }
 
@@ -919,20 +964,42 @@ function select(id){
 const ray=new THREE.Raycaster();let down=null;
 const shown=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
 canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
-canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;down=null;
+function pickAt(e){
   const r=canvas.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);
   const hits=ray.intersectObjects(pickables.concat(condPick).filter(shown),false).filter(h=>{
     const cp=h.object.material.clippingPlanes;if(cp)for(const pl of cp)if(pl.distanceToPoint(h.point)<0)return false;
     if(h.object.userData.hole||h.object.userData.cav){const p=tmGroup.worldToLocal(h.point.clone());if((h.object.userData.cav?cavHole(p.x,p.y,p.z):holeSD(p.x,p.y))<0)return false;}
     return true;});
-  if(!hits.length)return;const h=hits[0];let id=h.object.userData.id;
-  if(id==='cond'){showInfo(state.cond);return;}const p=tmGroup.worldToLocal(h.point.clone());
+  pickAt.part=null;if(!hits.length)return null;const h=hits[0];let id=h.object.userData.id;pickAt.part=h.object.userData.part||null;
+  if(id==='cond')return'cond';const p=tmGroup.worldToLocal(h.point.clone());
   if(state.ossd&&h.object.userData.part)id=h.object.userData.part;
   else if(id==='tm')id=regionAt(p.x,p.y,!state.regions&&coneOn());
   else if(id==='cavity')id=cavZone(p.x,p.y,p.z);
   else if(id==='canal'){const q=root.worldToLocal(h.point.clone()),v={x:q.x,y:q.y,z:q.z,blend:q.z<4.2};id=canalMatch(v,'anterior_recess')?'anterior_recess':canalMatch(v,'isthmus')?'isthmus':v.z>17?'cartilaginous':'bony';}
-  select(id);
-});
+  return id;
+}
+canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;down=null;
+  const id=pickAt(e);if(!id)return;if(id==='cond'){showInfo(state.cond);return;}hideTip();select(id);});
+// hover: name the part under the mouse and highlight it lightly
+const tip=$('#tip');let hoverEv=null,hoverRaf=0;
+const nameOf=(id,part)=>id==='cond'?CONDS[state.cond].t:!INFO[id]?'':part&&part!==id&&INFO[part]?INFO[id].t+' · '+INFO[part].t:INFO[id].t;
+function hideTip(){tip.hidden=true;}
+canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons){hideTip();return;}hoverEv=e;
+  if(!hoverRaf)hoverRaf=requestAnimationFrame(()=>{hoverRaf=0;const ev=hoverEv,id=pickAt(ev),n=id&&nameOf(id,pickAt.part);
+    setHover(id&&id!=='cond'?id:null);
+    if(!n){hideTip();canvas.style.cursor='';return;}
+    const r=stage.getBoundingClientRect();tip.textContent=n;tip.hidden=false;canvas.style.cursor='pointer';
+    const x=Math.min(ev.clientX-r.left+14,r.width-tip.offsetWidth-6),y=ev.clientY-r.top+16;tip.style.transform=`translate(${x}px,${y}px)`;});});
+canvas.addEventListener('pointerleave',()=>{hoverEv=null;hideTip();setHover(null);canvas.style.cursor='';});
+// hover a name in the notes (or a chip in the index) to highlight the part
+for(const box of[$('#info'),$('#idx')]){
+  box.addEventListener('mouseover',e=>{const t=e.target.closest('.ref,.chip');if(t)setHover(t.dataset.id);});
+  box.addEventListener('mouseout',e=>{const t=e.target.closest('.ref,.chip');if(t&&!t.contains(e.relatedTarget))setHover(null);});
+  box.addEventListener('focusin',e=>{const t=e.target.closest('.ref');if(t)setHover(t.dataset.id);});
+  box.addEventListener('focusout',e=>{if(e.target.closest('.ref'))setHover(null);});
+}
+$('#info').addEventListener('click',e=>{const t=e.target.closest('.ref');if(t)select(t.dataset.id);});
+$('#info').addEventListener('keydown',e=>{const t=e.target.closest('.ref');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(t.dataset.id);}});
 
 // views
 const scopeEl=$('#scope');
@@ -967,21 +1034,22 @@ function updateLabels(){
   const w=stage.clientWidth,h=stage.clientHeight,vk={overview:'a',scope:'o',medial:'m'}[state.view],R=Math.min(w,h)*0.43;
   const placed=[];let condBox=null;
   for(const L of LABEL_ORDER){
-    if(!state.labels||!L.v.includes(vk)||!groupVis[L.g]()||(state.layers&&L.g==='tm')){L.el.style.display='none';continue;}
+    const hov=L.id===state.hover&&groupVis[L.g]()&&!(state.layers&&L.g==='tm');
+    if(!hov&&(!L.v.includes(vk)||!groupVis[L.g]()||!(L.lg==='cond'||state[LABEL_KEY[L.lg]])||(state.layers&&L.g==='tm'))){L.el.style.display='none';continue;}
     tmp.copy(L.p);if(L.lz)tmp.z+=layerMeshes[L.lz].position.z;FRAMES[L.f].localToWorld(tmp);tmp.project(camera);
     const x=(tmp.x*0.5+0.5)*w,y=(-tmp.y*0.5+0.5)*h;
     if(tmp.z>1||x<-20||x>w+20||y<-20||y>h+20||(state.view==='scope'&&Math.hypot(x-w/2,y-h/2)>R)){L.el.style.display='none';continue;}
     // landmark labels give way to any label already placed, so they declutter as you zoom out
     // and every other label gives way to the condition label (always placed first)
     const hit=r=>L.w&&x-5<r[2]&&x-5+L.w>r[0]&&y-11<r[3]&&y-11+L.h>r[1];
-    if(L.id!==state.sel&&(L.cls==='sub'?placed.some(hit):L.id!=='cond'&&condBox&&hit(condBox))){L.el.style.display='none';continue;}
+    if(L.id!==state.sel&&!hov&&(L.cls==='sub'?placed.some(hit):L.id!=='cond'&&condBox&&hit(condBox))){L.el.style.display='none';continue;}
     L.el.style.display='';L.el.style.transform=`translate(${x}px,${y}px)`;
     if(!L.w){L.w=L.el.offsetWidth;L.h=L.el.offsetHeight;}
     placed.push([x-5,y-11,x-5+L.w,y-11+L.h]);if(L.id==='cond')condBox=placed[placed.length-1];
   }
 }
 /* ---------------- shareable links: the whole view lives in the URL hash ---------------- */
-const SHOW=['labels','regions','layers','canal','cut','oss','ossd','walls'],VIEWS=['overview','scope','medial'];
+const SHOW=TOGGLES,VIEWS=['overview','scope','medial'];
 let ready=false,lastHash='',syncT=0;
 const r2=v=>Math.round(v*100)/100;
 function stateHash(){
@@ -1006,7 +1074,8 @@ function restore(hash){
   setOpacity(num('op',0.15,1,0.8));setGap(num('gap',0,2,1.1));
   state.sel=null;clearHi();applyCondition();
   setView(VIEWS.includes(p.get('view'))?p.get('view'):'overview');
-  if(p.has('show')){const on=p.get('show').split(',');for(const k of SHOW)state[k]=on.includes(k);}
+  if(p.has('show')){const on=p.get('show').split(',');for(const k of SHOW)state[k]=on.includes(k);
+    if(on.includes('labels')&&!on.some(k=>k.startsWith('lb')))for(const k of['lbDrum','lbMe','lbOss','lbNerve','lbCanal'])state[k]=true;} // links made before label groups
   applyVis();
   const cam=(p.get('cam')||'').split(',').map(Number);
   if(cam.length===6&&cam.every(Number.isFinite)){camera.position.set(cam[0],cam[1],cam[2]);controls.target.set(cam[3],cam[4],cam[5]);controls.update();}
