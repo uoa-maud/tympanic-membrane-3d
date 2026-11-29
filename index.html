@@ -395,6 +395,8 @@ function surfZ(x,y){
   const s=sOf(x,y);let z=-D*(1-s)+0.45*Math.sin(Math.PI*s);
   const dl=Math.hypot(x-LP.x,y-LP.y);z+=0.5*Math.exp(-dl*dl/0.22);
   const dh=segDist(x,y,U.x,U.y,LP.x,LP.y);z+=0.16*Math.exp(-dh*dh/0.05);
+  { // umbo: the drum is attached across the spatulate tip of the handle, so the cone's apex is a small rounded area, not a point
+    const du=Math.hypot(x-U.x,y-U.y),cap=-D+0.22-0.6*du*du,k=0.06;z=0.5*(z+cap+Math.sqrt((z-cap)**2+k*k));}
   if(isFlac(x,y)){const w=Math.min(1,(y-foldY(x))/0.35);z=z*(1-w)+(0.05+0.42*Math.exp(-dl*dl/0.12))*w;} // the drum still bulges over the lateral process at the top
   return z;
 }
@@ -470,7 +472,7 @@ const tmV=[];
   tmGeo.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(pos.length/3*4).fill(1),4)); // rgba: the drum is thinner (more see-through) over the lateral process
 }
 function quadOf(x,y){const px=x-U.x,py=y-U.y,sup=px*H.x+py*H.y>0,ant=H.x*py-H.y*px<0;return ant?(sup?'q_as':'q_ai'):(sup?'q_ps':'q_pi');}
-function inCone(x,y){const s=sOf(x,y);if(s<0.1||s>0.88)return false;let a=Math.atan2(y-U.y,x-U.x)-CL;a=Math.atan2(Math.sin(a),Math.cos(a));return Math.abs(a)<0.06+0.2*s;}
+function inCone(x,y){const s=sOf(x,y);if(s<0.05||s>0.88)return false;let a=Math.atan2(y-U.y,x-U.x)-CL;a=Math.atan2(Math.sin(a),Math.cos(a));return Math.abs(a)<0.06+0.2*s;}
 function nearFold(x,y){return x>SP.x+0.3&&x<SA.x-0.3&&Math.abs(y-foldY(x))<0.16;}
 function regionAt(x,y,cone){
   if(Math.hypot(x-LP.x,y-LP.y)<0.4)return'lateral_process';
@@ -531,7 +533,7 @@ const tmMesh=tag(new THREE.Mesh(tmGeo,tmMat),'tm');tmMesh.userData.hole=true;mem
 let coneMesh;
 {
   const pos=[],idx=[],m=26,n=8;
-  for(let i=0;i<=m;i++){const s=0.1+0.78*i/m,hw=0.06+0.2*s;for(let j=0;j<=n;j++){const a=CL+(j/n-0.5)*2*hw,dx=Math.cos(a),dy=Math.sin(a),L=rayLen(dx,dy),x=U.x+dx*L*s,y=U.y+dy*L*s;pos.push(x,y,surfZ(x,y)+0.03);}}
+  for(let i=0;i<=m;i++){const s=0.05+0.83*i/m,hw=0.04+0.21*s;for(let j=0;j<=n;j++){const a=CL+(j/n-0.5)*2*hw,dx=Math.cos(a),dy=Math.sin(a),L=rayLen(dx,dy),x=U.x+dx*L*s,y=U.y+dy*L*s;pos.push(x,y,surfZ(x,y)+0.03);}}
   for(let i=0;i<m;i++)for(let j=0;j<n;j++){const a=i*(n+1)+j;idx.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
   coneMesh=tag(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false,toneMapped:false})),'cone_of_light');
@@ -590,7 +592,11 @@ const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar
   const JM=hp[0],NECK=[JM,[0.42,3.45,-0.6],[0.38,3.9,-1.0],[0.3,4.6,-1.6],[0.27,5.3,-1.95]];
   // the handle runs on up into the neck, and the neck starts down inside the handle, so the bend at the lateral process has no seam
   mInner.add(tag(prof([[0.43,3.35,JM[2]-0.5],...hp],(s,L)=>hr(Math.max(0,s-0.35)/(L-0.35)),man,50,16),'manubrium'));
-  mInner.add(tag(blob([U.x,U.y,surfZ(U.x,U.y)-0.25],0.26,[1.25,1,0.75],man),'manubrium')); // spatulate tip at the umbo
+  { // spatulate tip of the handle: a flat oval plate whose outer face follows the drum exactly (the drum is attached across it at the umbo)
+    const R=[0.32,0.27],T=0.2,g=new THREE.SphereGeometry(1,40,24),q=g.attributes.position;
+    for(let k=0;k<q.count;k++){const ux=q.getX(k),uy=q.getY(k),uz=q.getZ(k),x=U.x+R[0]*ux,y=U.y+R[1]*uy,top=surfZ(x,y)-0.012,r=Math.hypot(ux,uy);
+      q.setXYZ(k,x,y,uz>=0?top-T*(1-Math.sqrt(Math.max(0,1-r*r)))*0.35:top-T*(0.35+0.65*(-uz)));}
+    g.computeVertexNormals();mInner.add(tag(new THREE.Mesh(g,man),'manubrium'));}
   mInner.add(part(tag(prof([hp[1],...NECK],(s,L)=>0.25+0.09*ss(0.4,1.3,s)+0.1*ss(1.3,L*0.7,s)+0.15*ss(L*0.7,L,s),mm,50,16),'malleus'),'malleus_neck'));
   // lateral process: a low knob on the lateral side of the bend, just under the drum (which bulges over it)
   {const R=[0.4,0.33,0.3];mInner.add(tag(blob([LP.x,LP.y,fitZ(LP.x,LP.y,...R,0.03)],1,R,lpm),'lateral_process'));}
