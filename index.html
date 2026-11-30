@@ -802,7 +802,7 @@ function paintCav(){const a=cavGeo.attributes.color.array,hi=hiOf(CAV_IDS);
     // jugular bulb: the vein domes up under the hypotympanic floor and continues down as the internal jugular
     const jv=new THREE.MeshPhysicalMaterial({color:0x34478f,roughness:0.4,clearcoat:0.5,clearcoatRoughness:0.3,transparent:true,opacity:0.4,depthWrite:false}); // covered by bone: drawn see-through
     wallsGroup.add(tag(blob([-1.05,-6.55,-2.95],1.55,[1.15,0.95,1.05],jv),'jugular_bulb'));
-    wallsGroup.add(tag(prof([[-5.6,-5.2,-3.6],[-3.4,-6.4,-3.2],[-1.05,-6.9,-2.95],[-0.9,-9.5,-3.4],[-0.9,-12.5,-3.8]],(s,L)=>(1.0+0.35*ss(1.5,3.5,s)-0.15*ss(5,L,s))*capIn(s,0.5)*capOut(s,L,0.6),jv,80,20),'jugular_bulb'));
+    wallsGroup.add(tag(prof([[-6.4,-6.6,-4.0],[-3.6,-7.4,-3.3],[-1.05,-7.2,-2.95],[-0.9,-9.5,-3.4],[-0.9,-12.5,-3.8]],(s,L)=>(1.0+0.35*ss(1.5,3.5,s)-0.15*ss(5,L,s))*capIn(s,0.5)*capOut(s,L,0.6),jv,80,20),'jugular_bulb'));
     // Jacobson's nerve: up through the inferior tympanic canaliculus (between bulb and carotid), over the promontory, branching into the tympanic plexus
     const jn=std(0xdcc58e,{roughness:0.5,transparent:true,opacity:0.55}),jnb=std(0xdcc58e,{roughness:0.5,transparent:true,opacity:0.45}),on=(x,y,d=0.025)=>[x,y,wallZ(x,y)+d]; // in the mucosa on the promontory (mostly in its bony grooves), only just showing
     wallsGroup.add(tag(prof([[1.4,-8.2,-4.0],[1.1,-6.4,-3.9],JN0],(s,L)=>0.075,jnb,30,10),'tympanic_plexus'));
