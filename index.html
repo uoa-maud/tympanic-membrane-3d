@@ -388,20 +388,22 @@ const HL=Math.hypot(LP.x-U.x,LP.y-U.y),H={x:(LP.x-U.x)/HL,y:(LP.y-U.y)/HL};
 const CL=-50*Math.PI/180;
 function rayLen(dx,dy){const a=dx*dx/(A*A)+dy*dy/(B*B),b=2*(U.x*dx/(A*A)+U.y*dy/(B*B)),c=U.x*U.x/(A*A)+U.y*U.y/(B*B)-1;return(-b+Math.sqrt(b*b-4*a*c))/(2*a);}
 function segDist(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay;let t=((px-ax)*vx+(py-ay)*vy)/(vx*vx+vy*vy);t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-t*vx,py-ay-t*vy);}
-function foldY(x){if(x<LP.x)return SP.y+(LP.y-SP.y)*(x-SP.x)/(LP.x-SP.x);return LP.y+(SA.y-LP.y)*(x-LP.x)/(SA.x-LP.x);}
+// line of the malleolar folds: two straight runs from the lateral process to the tympanic spines, rounded where they meet at the process (not a sharp V)
+const FMP=(LP.y-SP.y)/(LP.x-SP.x),FMA=(SA.y-LP.y)/(SA.x-LP.x),FC=0.3;
+function foldY(x){const dx=x-LP.x;return LP.y+(FMA+FMP)/2*dx+(FMA-FMP)/2*(Math.sqrt(dx*dx+FC*FC)-FC);}
 function isFlac(x,y){return x>SP.x&&x<SA.x&&y>foldY(x);}
 function sOf(x,y){const dx=x-U.x,dy=y-U.y,d=Math.hypot(dx,dy);if(d<1e-6)return 0;return Math.min(1,d/rayLen(dx/d,dy/d));}
 // malleolar folds: a ridge in the drum itself where it is drawn taut from the lateral process (the tent pole) to each tympanic spine;
 // the posterior fold is the longer and more marked of the two, and both fade out at the spines
 function foldRidge(x,y){if(x<=SP.x||x>=SA.x)return 0;const post=x<LP.x,t=(x-LP.x)/((post?SP.x:SA.x)-LP.x),d=y-foldY(x);
-  return(post?0.11:0.075)*ss(1,0.72,t)*Math.exp(-d*d/0.03);}
+  return(post?0.11:0.075)*ss(1,0.72,t)*ss(0.1,0.6,Math.abs(x-LP.x))*Math.exp(-d*d/0.03);} // fades into the knob, so the two folds don't stack into a point on it
 function surfZ(x,y){
   const s=sOf(x,y);let z=-D*(1-s)+0.45*Math.sin(Math.PI*s);
   const dl=Math.hypot(x-LP.x,y-LP.y);z+=0.5*Math.exp(-dl*dl/0.22);
   const dh=segDist(x,y,U.x,U.y,LP.x,LP.y);z+=0.16*Math.exp(-dh*dh/0.05);
   { // umbo: the drum is attached across the spatulate tip of the handle, so the cone's apex is a small rounded area, not a point
     const du=Math.hypot(x-U.x,y-U.y),cap=-D+0.22-0.6*du*du,k=0.06;z=0.5*(z+cap+Math.sqrt((z-cap)**2+k*k));}
-  if(isFlac(x,y)){const w=Math.min(1,(y-foldY(x))/0.35);z=z*(1-w)+(0.05+0.42*Math.exp(-dl*dl/0.12))*w;} // the drum still bulges over the lateral process at the top
+  if(isFlac(x,y)){const w=ss(0,0.55,y-foldY(x));z=z*(1-w)+(0.05+0.45*Math.exp(-dl*dl/0.22))*w;} // the drum still bulges over the lateral process at the top
   z+=foldRidge(x,y);
   return z;
 }
