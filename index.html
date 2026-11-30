@@ -850,7 +850,7 @@ function applyCondition(){
 const S=(x,y,dz=0.12)=>({s:[x,y,dz],p:V3(x,y,0)});
 const LABELS=[
   {id:'cond',l:'',f:'tm',...S(0,0),v:'oa',g:'cond',cls:'cond',lg:'cond'},
-  {id:'pars_flaccida',l:'Pars flaccida',f:'tm',...S(-0.1,4.0),v:'o',g:'tm',lg:'drum'},
+  {id:'pars_flaccida',l:'Pars flaccida',f:'tm',...S(-0.1,4.0),v:'oa',g:'tm',lg:'drum'},
   {id:'malleolar_folds',l:'Malleolar fold',f:'tm',...S(1.6,foldY(1.6)),v:'o',g:'tm',lg:'drum'},
   {id:'lateral_process',l:'Lateral process',f:'tm',...S(LP.x,LP.y,0.3),v:'o',g:'tm',lg:'drum'},
   {id:'manubrium',l:'Handle of malleus',f:'tm',...S(0.3,1.4),v:'o',g:'tm',lg:'drum'},
@@ -977,7 +977,8 @@ function applyHi(){
   paintTM();paintCav();paintCanal();
   LABELS.forEach(L=>{L.el.classList.toggle('on',L.id===state.sel);L.el.classList.toggle('hov',L.id===state.hover&&L.id!==state.sel);});
 }
-function setHover(id){id=id||null;if(id===state.hover)return;state.hover=id;applyHi();}
+// src 'canvas': hovering the 3D model (a label already on the diagram is just highlighted); 'text': hovering a name in the notes or index (the part's label is shown)
+function setHover(id,src='text'){id=id||null;state.hoverSrc=src;if(id===state.hover)return;state.hover=id;applyHi();}
 function select(id){
   state.sel=state.sel===id?null:id;
   if(['epidermis','lamina_propria','mucosa'].includes(state.sel)&&!state.layers){state.layers=true;applyVis();}
@@ -1013,10 +1014,14 @@ const tip=$('#tip');let hoverEv=null,hoverRaf=0;
 const nameOf=(id,part)=>id==='cond'?CONDS[state.cond].t:!INFO[id]?'':part&&part!==id&&INFO[part]?INFO[id].t+' · '+INFO[part].t:INFO[id].t;
 function hideTip(){tip.hidden=true;}
 canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons){hideTip();return;}hoverEv=e;
-  if(!hoverRaf)hoverRaf=requestAnimationFrame(()=>{hoverRaf=0;const ev=hoverEv,id=pickAt(ev),n=id&&nameOf(id,pickAt.part);
-    setHover(id&&id!=='cond'?id:null);
-    if(!n){hideTip();canvas.style.cursor='';return;}
-    const r=stage.getBoundingClientRect();tip.textContent=n;tip.hidden=false;canvas.style.cursor='pointer';
+  if(!hoverRaf)hoverRaf=requestAnimationFrame(()=>{hoverRaf=0;const ev=hoverEv;let id=pickAt(ev),part=pickAt.part;
+    if(id&&state.ossd&&part&&INFO[part]){id=part;part=null;} // with ossicle detail on, hover (like a click) names the sub-part
+    const n=id&&nameOf(id,part);setHover(id&&id!=='cond'?id:null,'canvas');
+    if(!n){hideTip();canvas.style.cursor='';return;}canvas.style.cursor='pointer';
+    // no floating name when the part already has a label on the diagram (that label is highlighted instead)
+    const named=part&&part!==id&&INFO[part]?part:id;
+    if(LABELS.some(L=>L.id===named&&L.el.style.display!=='none'&&(named!=='cond'||state.cond!=='normal'))){hideTip();return;}
+    const r=stage.getBoundingClientRect();tip.textContent=named!==id&&LABELS.some(L=>L.id===id&&L.el.style.display!=='none')?INFO[named].t:n;tip.hidden=false; // bone already labelled: name just the part
     const x=Math.min(ev.clientX-r.left+14,r.width-tip.offsetWidth-6),y=ev.clientY-r.top+16;tip.style.transform=`translate(${x}px,${y}px)`;});});
 canvas.addEventListener('pointerleave',()=>{hoverEv=null;hideTip();setHover(null);canvas.style.cursor='';});
 // hover a name in the notes (or a chip in the index) to highlight the part
@@ -1062,7 +1067,7 @@ function updateLabels(){
   const w=stage.clientWidth,h=stage.clientHeight,vk={overview:'a',scope:'o',medial:'m'}[state.view],R=Math.min(w,h)*0.43;
   const placed=[];let condBox=null;
   for(const L of LABEL_ORDER){
-    const hov=L.id===state.hover&&groupVis[L.g]()&&!(state.layers&&L.g==='tm');
+    const hov=L.id===state.hover&&state.hoverSrc!=='canvas'&&groupVis[L.g]()&&!(state.layers&&L.g==='tm');
     if(!hov&&(!L.v.includes(vk)||!groupVis[L.g]()||!(L.lg==='cond'||state[LABEL_KEY[L.lg]])||(state.layers&&L.g==='tm'))){L.el.style.display='none';continue;}
     tmp.copy(L.p);if(L.lz)tmp.z+=layerMeshes[L.lz].position.z;FRAMES[L.f].localToWorld(tmp);tmp.project(camera);
     const x=(tmp.x*0.5+0.5)*w,y=(-tmp.y*0.5+0.5)*h;
