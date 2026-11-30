@@ -251,10 +251,13 @@ hypotympanum:{g:G3,t:'Hypotympanum',b:['The part of the middle ear below the lev
 prussak:{g:G3,t:'Prussak’s space',b:['A small space between the pars flaccida laterally and the neck of the malleus medially, with the lateral process below. It is where attic retraction pockets and cholesteatoma usually begin.']},
 malleus:{g:G3,t:'Malleus',b:['The largest ossicle. Its head and neck sit in the attic and join the incus body at the incudomalleolar joint; its handle is fixed in the drum. Suspended by the superior and anterior malleal ligaments, with the tensor tympani tendon inserting on the neck and upper handle.']},
 incus:{g:G3,t:'Incus',b:['Its body sits in the attic with the malleus head; the short process points back towards the aditus, tethered by the posterior incudal ligament. The long process runs down behind and parallel to the malleus handle and ends in the lenticular process, which joins the stapes head.','Clinical: the long process has a fragile blood supply and is the part of the chain most often eroded by chronic otitis media and retraction.']},
-ligaments:{g:G3,t:'Ossicular ligaments',b:['The chain hangs from fine mucosa-covered ligaments (drawn matte pinkish tan here; the muscle tendons are glossy white): the superior malleal ligament to the tegmen, the anterior malleal ligament forward towards the petrotympanic fissure, and the posterior incudal ligament into the fossa incudis. Together with the two muscle tendons they set the chain’s axis of rotation.']},
+ligaments:{g:G3,t:'Ossicular ligaments',b:['The chain hangs from fine mucosa-covered ligaments (drawn matte pinkish tan here; the muscle tendons are glossy white). The lateral malleal ligament runs from the malleus neck to the margins of the notch of Rivinus, the superior incudal ligament from the incus body to the tegmen, and the annular ligament seals the stapes footplate into the oval window. The main suspensory ligaments are the superior malleal ligament to the tegmen, the anterior malleal ligament forward towards the petrotympanic fissure, and the posterior incudal ligament into the fossa incudis. Together with the two muscle tendons they set the chain’s axis of rotation.']},
 sup_mall_lig:{g:G3,t:'Superior malleal ligament',b:['Runs from the head of the malleus up to the roof of the attic (the tegmen tympani). It helps hang the chain in place but adds little to its axis of rotation.']},
 ant_mall_lig:{g:G3,t:'Anterior malleal ligament',b:['Runs from the anterior process and neck of the malleus forward to the anterior wall, at the petrotympanic fissure; some fibres continue through the fissure towards the sphenomandibular ligament. With the posterior incudal ligament it forms the main axis about which the chain rocks.','Clinical: ossification of this ligament, or bony fixation of the malleus head in the anterior attic, fixes the malleus — a conductive loss behind a normal-looking drum.']},
 post_inc_lig:{g:G3,t:'Posterior incudal ligament',b:['Anchors the tip of the short process of the incus in the fossa incudis, on the posterior wall at the entrance to the aditus. It forms the back end of the chain’s axis of rotation.','Clinical: the short process in the fossa incudis is a key landmark for the facial nerve in mastoid surgery.']},
+lat_mall_lig:{g:G3,t:'Lateral malleal ligament',b:['A short fan of fibres from the neck of the malleus out to the bony margins of the notch of Rivinus (the scutum). It forms the roof of Prussak’s space, separating it from the attic above, and helps steady the malleus.','Clinical: because it closes off the top of Prussak’s space, an attic retraction pocket or cholesteatoma starting there tends to spread backwards (towards the posterior attic and aditus) rather than straight up.']},
+sup_inc_lig:{g:G3,t:'Superior incudal ligament',b:['A slender, often inconsistent fold from the top of the body of the incus to the tegmen, just behind the superior malleal ligament. Like that ligament it helps suspend the chain rather than set its axis of rotation.']},
+annular_lig:{g:G3,t:'Annular ligament (stapediovestibular)',b:['A ring of elastic fibres sealing the rim of the stapes footplate into the oval window. It lets the footplate move in and out (and rock) like a piston, while keeping the inner-ear fluid in. It is wider and more flexible at the back than at the front.','Clinical: in otosclerosis new bone fixes the footplate, usually starting at its anterior edge, and the ligament stiffens or ossifies — the cause of the conductive loss. A tear (for example from barotrauma or heavy straining) can cause a perilymph fistula with fluctuating hearing and vertigo.']},
 is_joint:{g:G3,t:'Incudostapedial joint',b:['The lenticular process of the incus meeting the stapes head, just medial to the posterosuperior quadrant. It is often visible through a thin drum.','Clinical: if it erodes, the chain breaks — with an intact drum this can give a conductive loss of up to about 60 dB and a hypercompliant (Ad) tympanogram.']},
 stapes:{g:G3,t:'Stapes',b:['The smallest bone in the body: head, anterior and posterior crura, and a footplate held in the oval window by the annular ligament. The stapedius tendon attaches to its neck.','Clinical: in otosclerosis the footplate becomes fixed — typically a conductive loss with a Carhart notch and absent acoustic reflexes, with a normal or shallow (As) tympanogram.']},
 oval_window:{g:G3,t:'Oval window',b:['Opens into the vestibule and is closed by the stapes footplate and annular ligament. It lies in a niche posterosuperior to the promontory, just below the facial nerve.']},
@@ -461,6 +464,7 @@ const mallDz=y=>-Math.tan(MROT[state.cond]||0)*(MPIV.y-y);
 // along the handle the drum moves exactly with it, from the lateral process down to the umbo, blending into the rest of the drum
 function handleFollow(x,y,z){if(!MROT[state.cond])return z;const w=ss(0.75,0.35,segDist(x,y,U.x,U.y,LP.x,LP.y));return w?z*(1-w)+(surfZ(x,y)+mallDz(y))*w:z;}
 // middle-ear structures a retracting drum drapes over: capsules [A, B, rA, rB] in the drum frame (copied from the ossicle and nerve geometry below)
+const LMF=[[-0.7,4.5,-0.15],[0,4.62,-0.15],[0.7,4.5,-0.15]]; // lateral malleal ligament: where its fan meets the notch of Rivinus
 const CHORDA=[[-4.8,2.6,-1.5],[-3.2,3.1,-1.4],[-1.75,3.4,-1.5],[0.4,3.55,-1.5],[2.4,3.75,-1.45],[4.4,3.9,-1.6]];
 const DRAPE=(()=>{const c=[],seg=(P,r0,r1=r0)=>{for(let i=0;i<P.length-1;i++)c.push([P[i],P[i+1],r0+(r1-r0)*i/(P.length-1),r0+(r1-r0)*(i+1)/(P.length-1)]);};
   seg(HP,0.3,0.2);                                                                                                 // handle
@@ -471,6 +475,7 @@ const DRAPE=(()=>{const c=[],seg=(P,r0,r1=r0)=>{for(let i=0;i<P.length-1;i++)c.p
   seg([[-1.3,5.0,-2.6],[-1.5,3.6,-2.3],[-1.7,2.3,-2.0],[-1.76,1.78,-1.93]],0.34,0.2);                              // incus long process
   seg([[-1.76,1.78,-1.93],[-1.8,1.45,-2.36],[-1.83,1.455,-2.86]],0.2,0.24);                                        // lenticular process, stapes head
   seg([[-3.35,1.56,-3.0],[-2.6,1.5,-2.9],[-2.03,1.47,-2.85]],0.09);                                                // stapedius tendon
+  for(const P of LMF)seg([[0.36,4.15,-1.3],P],0.06);                                                                // lateral malleal ligament
   seg(CHORDA,0.11);                                                                                                // chorda tympani
   return c;})();
 // the most lateral surface of those structures under (x,y), with the drum sloping off them at no more than 45°, like a sheet over a rail
@@ -753,6 +758,13 @@ const cavIn=tag(new THREE.Mesh(cavGeo,mucMat),'cavity'),cavOut=tag(new THREE.Mes
   lig('sup_mall_lig',mInner,[0.25,6.85,-2.1],[0.27,7.25,-2.15],[0.05,1,-0.15],0.11);     // → tegmen
   lig('ant_mall_lig',mInner,[1.55,4.08,-1.22],[2.0,4.12,-1.27],[1,0.07,-0.08],0.075);    // → petrotympanic fissure
   lig('post_inc_lig',ossGroup,[-3.4,5.97,-2.9],[-3.8,5.85,-2.96],[-1,-0.7,-0.2],0.1);    // → fossa incudis
+  lig('sup_inc_lig',ossGroup,[-1.25,6.55,-2.8],[-1.3,6.95,-2.85],[-0.1,1,-0.1],0.07);    // → tegmen
+  const add=(id,parent,m)=>{tag(m,id);(objs.ligaments=objs.ligaments||[]).push(m);parent.add(m);};
+  // lateral malleal ligament: a fan from the malleus neck to the margins of the notch of Rivinus, the roof of Prussak's space
+  for(const P of LMF)add('lat_mall_lig',mInner,prof([[0.36,4.15,-1.3],[(0.36+P[0])/2,(4.15+P[1])/2+0.12,(P[2]-1.3)/2],P],(s,L)=>0.055+0.03*ss(L-0.5,L,s),ligMat.clone(),30,10));
+  { // annular ligament: a ring round the rim of the stapes footplate (an oval about 3 × 1.4 mm), sealing it into the oval window
+    const fz=wallZ(-1.9,1.5)+0.12,pts=[];for(let k=0;k<48;k++){const a=k/48*Math.PI*2;pts.push(V3(-1.9+1.38*Math.cos(a),1.5+0.66*Math.sin(a),fz));}
+    add('annular_lig',ossGroup,new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),96,0.075,10,true),ligMat.clone()));}
 }
 const CAV_IDS=['promontory','round_window','oval_window','mesotympanum','epitympanum','hypotympanum'];
 function paintCav(){const a=cavGeo.attributes.color.array,hi=hiOf(CAV_IDS);
@@ -916,6 +928,9 @@ const LABELS=[
   {id:'sup_mall_lig',l:'Superior malleal ligament',f:'mal',p:V3(0.35,7.6,-2.3),v:'am',g:'oss',cls:'sub',lg:'oss'},
   {id:'ant_mall_lig',l:'Anterior malleal ligament',f:'mal',p:V3(3.6,4.25,-1.4),v:'am',g:'oss',cls:'sub',lg:'oss'},
   {id:'post_inc_lig',l:'Posterior incudal ligament',f:'tm',p:V3(-4.5,5.35,-3.1),v:'am',g:'oss',cls:'sub',lg:'oss'},
+  {id:'lat_mall_lig',l:'Lateral malleal ligament',f:'mal',p:V3(0.25,4.5,-0.6),v:'am',g:'oss',cls:'sub',lg:'oss'},
+  {id:'sup_inc_lig',l:'Superior incudal ligament',f:'tm',p:V3(-1.3,7.15,-2.9),v:'am',g:'oss',cls:'sub',lg:'oss'},
+  {id:'annular_lig',l:'Annular ligament',f:'tm',p:V3(-3.3,1.5,wallZ(-1.9,1.5)+0.12),v:'am',g:'oss',cls:'sub',lg:'oss'},
   {id:'oval_window',l:'Oval window',f:'tm',p:V3(-2.5,0.95,wallZ(-2.5,0.95)+0.2),v:'a',g:'walls',cls:'sub',lg:'me'},
   {id:'round_window',l:'Round window',f:'tm',p:V3(-2.7,-2.9,wallZ(-2.7,-2.9)+0.2),v:'a',g:'walls',cls:'sub',lg:'me'},
   // ossicle detail (Labels → Ossicle detail)
@@ -994,7 +1009,8 @@ const TERMS={pars_tensa:['pars tensa'],pars_flaccida:['pars flaccida','Shrapnell
   incus_body:['body of the incus','incus body'],incus_short:['short process of the incus','short process'],incus_long:['long process of the incus','long process'],
   lenticular:['lenticular process'],stapes_head:['head of the stapes','stapes head'],anterior_crus:['anterior crus'],posterior_crus:['posterior crus'],footplate:['footplate'],
   tt_tendon:['tensor tympani tendon'],cochleariform:['cochleariform process'],stapedius_tendon:['stapedius tendon'],pyramidal:['pyramidal eminence'],
-  sup_mall_lig:['superior malleal ligament'],ant_mall_lig:['anterior malleal ligament'],post_inc_lig:['posterior incudal ligament']};
+  sup_mall_lig:['superior malleal ligament'],ant_mall_lig:['anterior malleal ligament'],post_inc_lig:['posterior incudal ligament'],
+  lat_mall_lig:['lateral malleal ligament'],sup_inc_lig:['superior incudal ligament'],annular_lig:['annular ligament']};
 const TERM_ID={},TERM_RE=(()=>{const all=[];for(const id in TERMS)for(const t of TERMS[id]){TERM_ID[t.toLowerCase()]=id;all.push(t);}
   all.sort((a,b)=>b.length-a.length);return new RegExp('(?<![\\w-])('+all.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\w-])','gi');})();
 const linkify=(txt,self)=>txt.replace(TERM_RE,m=>{const id=TERM_ID[m.toLowerCase()];return id===self?m:`<span class="ref" data-id="${id}" tabindex="0">${m}</span>`;});
