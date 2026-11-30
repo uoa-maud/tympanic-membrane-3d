@@ -268,7 +268,7 @@ chorda_tympani:{g:G3,t:'Chorda tympani',b:['A branch of the facial nerve carryin
 tensor_tympani:{g:G3,t:'Tensor tympani',b:['A muscle in a bony canal above the Eustachian tube. Its tendon turns laterally around the cochleariform process to insert on the neck and upper handle of the malleus. Supplied by the mandibular nerve (V3).','In humans it isn’t thought to contribute much to the clinically measured acoustic reflex, which is mainly stapedial.']},
 stapedius:{g:G3,t:'Stapedius',b:['The smallest skeletal muscle in the body. Its belly runs vertically in a bony canal in the posterior wall, just in front of and medial to the descending facial nerve. At the top it narrows into a tendon that emerges from the tip of the pyramidal eminence and runs forwards, almost horizontally, to insert on the back of the neck of the stapes. Supplied by the facial nerve.','Clinical: its contraction is the acoustic reflex measured in immittance testing — absent with facial nerve lesions above the stapedius branch, stapes fixation, or a significant conductive loss in the probe ear.']},
 eustachian:{g:G3,t:'Eustachian tube',b:['Runs from the anterior wall of the middle ear (the protympanum) to the nasopharynx: about 35 mm in adults. The third nearest the middle ear is bony; the two-thirds nearest the nasopharynx are cartilaginous. It opens on swallowing and yawning to equalise pressure and drain the middle ear.','Clinical: in young children it is shorter, more horizontal and floppier — part of why otitis media with effusion is so common.']},
-aditus:{g:G3,t:'Aditus ad antrum',b:['The opening from the back of the attic into the mastoid antrum — the route by which middle-ear disease spreads to the mastoid air cells.']},
+aditus:{g:G3,t:'Aditus ad antrum',b:['A short passage from the posterosuperior corner of the attic backwards into the mastoid antrum (the start of which is shown as a rounded chamber). The short process of the incus rests in the fossa incudis on its floor, and the prominence of the lateral semicircular canal lies on its medial wall, with the facial nerve just below.','Clinical: the route by which middle-ear disease, including attic cholesteatoma, spreads to the mastoid. A swollen mucosa can block it, cutting off the mastoid’s ventilation.']},
 malleus_head:{g:G4,t:'Head of malleus',b:['The rounded upper end of the malleus, sitting in the attic. Its back surface carries a saddle-shaped facet for the body of the incus (the incudomalleolar joint), and the superior malleal ligament tethers it to the tegmen.','Clinical: hidden behind the scutum on otoscopy. Attic cholesteatoma often wraps around the head and incus body, and bony fixation of the head in the anterior attic is a cause of conductive loss.']},
 malleus_neck:{g:G4,t:'Neck of malleus',b:['The narrowed part below the head. It lies just medial to the pars flaccida and forms the medial wall of Prussak’s space. The chorda tympani crosses medial to it, just above where the tensor tympani tendon inserts.','Clinical: an attic retraction pocket that reaches the neck is Tos grade II.']},
 anterior_process:{g:G4,t:'Anterior process of malleus',b:['A slender spur from the neck, pointing forward towards the petrotympanic fissure and held by the anterior malleal ligament. In adults it is often only a small stub.','The anterior malleal ligament and the posterior incudal ligament form the main axis about which the chain rocks.']},
@@ -663,7 +663,7 @@ const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar
       v.set(sp(v.x)*1.0,sp(v.y)*1.25,sp(v.z)*0.85);if(v.y<0){const t=-v.y/1.25,k=1-0.4*ss(0,1,t);v.x=v.x*k-0.1*(1-k);v.z=v.z*k+0.15*(1-k);}
       rotZ(v,-0.2);v.add(IC);},1,im),'incus'),'incus_body');
   body.material.vertexColors=true;ossGroup.add(body);
-  ossGroup.add(part(tag(prof([[-1.6,5.8,-2.8],[-2.6,5.95,-2.85],[-3.6,6.0,-2.9]],(s,L)=>(0.55-0.39*s/L)*capOut(s,L,0.16),im,40,16),'incus'),'incus_short'));
+  ossGroup.add(part(tag(prof([[-1.6,5.8,-2.8],[-2.9,5.95,-2.88],[-4.35,5.9,-2.95]],(s,L)=>(0.55-0.39*s/L)*capOut(s,L,0.16),im,40,16),'incus'),'incus_short'));
   // long process: tapers down and ends rounded; at its tip a thin stalk bends medially and ends in the flat lenticular knob
   ossGroup.add(part(tag(prof([[-1.3,5.0,-2.6],[-1.5,3.6,-2.3],[-1.7,2.3,-2.0],[-1.76,1.78,-1.93]],(s,L)=>(0.34-0.14*s/L)*capOut(s,L,0.18),im,50,16),'incus'),'incus_long'));
   const isj=bone(0xe6d8ba);
@@ -720,7 +720,7 @@ function cavZone(x,y,z){if(z<-3.2&&z-wallZ(x,y)<0.25)return wallRegion(x,y);retu
 function cavHole(x,y,z){
   let sd=10;
   {const r=Math.hypot(x/(A*0.99),y/(B*0.99));sd=Math.min(sd,-Math.min((1-r)*3,(z+0.05)*4));}
-  {const r=Math.hypot((x+5.7)/1.6,(y-6.0)/1.15,(z+2.7)/1.3);sd=Math.min(sd,(r-1)*1.1);}
+  {const r=Math.hypot((x+4.6)/1.0,(y-6.75)/1.0,(z+2.8)/1.2);sd=Math.min(sd,(r-1)*1.1);} // aditus: opening in the posterosuperior attic wall
   if(scutE()){const E=scutE(),m=Math.min(1.0+0.5*E-Math.abs(x),y-4.3,4.7+E-y,z+0.4);sd=Math.min(sd,-m);}
   return sd;
 }
@@ -757,7 +757,7 @@ const cavIn=tag(new THREE.Mesh(cavGeo,mucMat),'cavity'),cavOut=tag(new THREE.Mes
     const mesh=tag(prof([from,via,[m.x,m.y,m.z],[e.x,e.y,e.z]],(s,L)=>r*(1+0.3*ss(L-0.5,L,s)),ligMat.clone(),40,14),id);(objs.ligaments=objs.ligaments||[]).push(mesh);parent.add(mesh);};
   lig('sup_mall_lig',mInner,[0.25,6.85,-2.1],[0.27,7.25,-2.15],[0.05,1,-0.15],0.11);     // → tegmen
   lig('ant_mall_lig',mInner,[1.55,4.08,-1.22],[2.0,4.12,-1.27],[1,0.07,-0.08],0.075);    // → petrotympanic fissure
-  lig('post_inc_lig',ossGroup,[-3.4,5.97,-2.9],[-3.8,5.85,-2.96],[-1,-0.7,-0.2],0.1);    // → fossa incudis
+  lig('post_inc_lig',ossGroup,[-4.05,5.92,-2.93],[-4.5,5.8,-2.95],[-1,-0.3,-0.05],0.11);  // short: tip of the short process → fossa incudis, in the floor of the aditus
   lig('sup_inc_lig',ossGroup,[-1.25,6.55,-2.8],[-1.3,6.95,-2.85],[-0.1,1,-0.1],0.07);    // → tegmen
   const add=(id,parent,m)=>{tag(m,id);(objs.ligaments=objs.ligaments||[]).push(m);parent.add(m);};
   // lateral malleal ligament: a fan from the malleus neck to the margins of the notch of Rivinus, the roof of Prussak's space
@@ -777,7 +777,9 @@ function paintCav(){const a=cavGeo.attributes.color.array,hi=hiOf(CAV_IDS);
   const fnm=std(0xf0cf52,{transparent:true,opacity:0.85,roughness:0.35});
   wallsGroup.add(tag(tube([[2.6,4.2,-5.7],[2.3,3.85,-4.4],[1.2,3.2,fz(1.2,3.2)],[-1,2.8,fz(-1,2.8)],[-3.3,2.7,fz(-3.3,2.7)],[-4.2,1.8,-3.7],[-4.5,-1,-3.5],[-4.6,-4.5,-3.3]],0.32,fnm,80),'facial_nerve'));
   wallsGroup.add(tag(blob([2.3,3.85,-4.4],0.45,[1.1,0.9,1],fnm),'facial_nerve'));
-  wallsGroup.add(tag(taper([[-5.0,6.0,-2.7],[-7.2,6.3,-3.0],[-9.6,6.0,-3.4]],1.25,1.6,std(0x5a3434,{side:THREE.DoubleSide,roughness:0.6}),30),'aditus'));
+  // aditus: a short passage from the posterosuperior attic backwards (and slightly down) to the mastoid antrum, whose start is shown as a rounded chamber;
+  // it begins just behind the attic wall so its rim is hidden in bone, and the short process of the incus rests on its floor (fossa incudis)
+  wallsGroup.add(tag(prof([[-4.55,6.75,-2.8],[-6.4,6.65,-2.75],[-8.2,6.4,-2.65],[-10.2,6.1,-2.6]],(s,L)=>(1.1+0.25*ss(1.2,2.6,s)+0.9*ss(2.6,L-1.4,s))*capOut(s,L,1.6),std(0x5a3434,{side:THREE.DoubleSide,roughness:0.6}),60,24),'aditus'));
   wallsGroup.add(tag(taper([[6.0,1.2,-3.0],[9,-0.4,-5.4],[12,-2.4,-8.4],[14.5,-3.8,-11.4]],1.15,0.75,new THREE.MeshPhysicalMaterial({color:0xc07b74,roughness:0.45,clearcoat:0.4,transparent:true,opacity:0.85,side:THREE.DoubleSide}),40),'eustachian'));
 }
 
@@ -927,7 +929,7 @@ const LABELS=[
   {id:'stapedius',l:'Stapedius',f:'tm',p:V3(-4.25,0.2,-4.55),v:'m',g:'oss',lg:'oss'},
   {id:'sup_mall_lig',l:'Superior malleal ligament',f:'mal',p:V3(0.35,7.6,-2.3),v:'am',g:'oss',cls:'sub',lg:'oss'},
   {id:'ant_mall_lig',l:'Anterior malleal ligament',f:'mal',p:V3(3.6,4.25,-1.4),v:'am',g:'oss',cls:'sub',lg:'oss'},
-  {id:'post_inc_lig',l:'Posterior incudal ligament',f:'tm',p:V3(-4.5,5.35,-3.1),v:'am',g:'oss',cls:'sub',lg:'oss'},
+  {id:'post_inc_lig',l:'Posterior incudal ligament',f:'tm',p:V3(-4.85,5.6,-3.0),v:'am',g:'oss',cls:'sub',lg:'oss'},
   {id:'lat_mall_lig',l:'Lateral malleal ligament',f:'mal',p:V3(0.25,4.5,-0.6),v:'am',g:'oss',cls:'sub',lg:'oss'},
   {id:'sup_inc_lig',l:'Superior incudal ligament',f:'tm',p:V3(-1.3,7.15,-2.9),v:'am',g:'oss',cls:'sub',lg:'oss'},
   {id:'annular_lig',l:'Annular ligament',f:'tm',p:V3(-3.3,1.5,wallZ(-1.9,1.5)+0.12),v:'am',g:'oss',cls:'sub',lg:'oss'},
@@ -940,7 +942,7 @@ const LABELS=[
   {id:'lateral_process',l:'Lateral process',f:'mal',p:V3(LP.x+0.35,LP.y,surfZ(LP.x,LP.y)-0.36),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
   {id:'manubrium',l:'Handle',f:'mal',p:V3(0.55,1.0,surfZ(0.3,1.0)-0.24),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
   {id:'incus_body',l:'Body',f:'tm',p:V3(-1.5,6.3,-2.4),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
-  {id:'incus_short',l:'Short process',f:'tm',p:V3(-3.4,6.0,-2.9),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
+  {id:'incus_short',l:'Short process',f:'tm',p:V3(-3.6,6.25,-2.9),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
   {id:'incus_long',l:'Long process',f:'tm',p:V3(-1.65,3.2,-2.2),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
   {id:'lenticular',l:'Lenticular process',f:'tm',p:V3(-1.78,1.7,-2.0),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
   {id:'stapes_head',l:'Head',f:'tm',p:V3(-1.82,1.2,-2.65),v:'am',g:'ossd',cls:'sub',lg:'ossd'},
@@ -956,7 +958,7 @@ const LABELS=[
   {id:'facial_nerve',l:'Facial nerve',f:'tm',p:V3(-4.4,-0.5,-3.3),v:'m',g:'walls',lg:'nerve'},
   {id:'eustachian',l:'Eustachian tube',f:'tm',p:V3(11,-1.6,-7.2),v:'a',g:'walls',lg:'me'},
   {id:'epitympanum',l:'Attic',f:'tm',p:V3(-3.4,7.0,-3.8),v:'a',g:'walls',lg:'me'},
-  {id:'aditus',l:'Aditus',f:'tm',p:V3(-6.6,6.9,-2.9),v:'a',g:'walls',lg:'me'},
+  {id:'aditus',l:'Aditus',f:'tm',p:V3(-6.4,7.5,-2.7),v:'a',g:'walls',lg:'me'},
   {id:'ear_canal',l:'Ear canal',f:'root',p:V3(0,-4.6,27),v:'a',g:'canal',lg:'canal'},
   {id:'cartilaginous',l:'Cartilaginous part',f:'root',p:V3(0,4.3,21),v:'a',g:'canal',lg:'canal'},
   {id:'bony',l:'Bony part',f:'root',p:V3(0,-3.8,9),v:'a',g:'canal',lg:'canal'},
