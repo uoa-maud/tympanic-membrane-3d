@@ -218,7 +218,7 @@ const INFO={
 tm_overview:{g:G1,t:'Tympanic membrane',b:['Roughly 9–10 mm tall and 8–9 mm wide (area about 85 mm²). It sits at about 45–55° to the canal floor and is pulled medially into a shallow cone by the handle of the malleus, with the umbo at its deepest point.','Healthy drums are pearly grey and translucent. Use the otoscope view, switch on “Drum regions” to see how it is divided for describing findings, and try the conditions above.']},
 pars_tensa:{g:G1,t:'Pars tensa',b:['The large, taut lower portion — most of the drum’s area. Its middle fibrous layer holds organised collagen fibres (outer radial, inner circular) that keep it tense and conical so it vibrates efficiently. It is anchored at its edge by the fibrocartilaginous annulus.','Clinical: perforations are described by quadrant, and as central (a rim of drum remains) or marginal (reaching the annulus). Tympanosclerosis plaques form here; healed perforations often leave thin “dimeric” segments without a fibrous layer, which retract easily.']},
 pars_flaccida:{g:G1,t:'Pars flaccida (Shrapnell’s membrane)',b:['Small, roughly triangular area above the anterior and posterior malleolar folds. There is no annulus here — it attaches straight to bone at the notch of Rivinus — and its fibrous layer is thin and loosely arranged, so it is floppy and moves readily with pressure change. Prussak’s space lies just medial to it.','Clinical: with sustained negative middle-ear pressure it is the usual site of attic retraction pockets and primary acquired (attic) cholesteatoma. A drum check isn’t complete until you have looked above the lateral process.']},
-malleolar_folds:{g:G1,t:'Malleolar folds',b:['The anterior and posterior malleolar folds run from the lateral process of the malleus to the anterior and posterior tympanic spines at either end of the notch of Rivinus. They are the boundary between pars tensa (below) and pars flaccida (above).','On the medial side, mucosal folds here form the anterior and posterior pouches (of von Tröltsch) and help bound Prussak’s space.']},
+malleolar_folds:{g:G1,t:'Malleolar folds',b:['Two fine, pale ridges in the drum itself, where it is drawn taut from the lateral process of the malleus (which tents it outwards) to the anterior and posterior tympanic spines at either end of the notch of Rivinus. They run up and outwards in a shallow V from the lateral process, the posterior fold usually longer and more obvious, and mark the boundary between pars tensa (below) and pars flaccida (above).','Clinical: subtle in a normal drum. With retraction the drum tents more tightly over the lateral process, so the folds sharpen and stand out along with it.','On the medial side, mucosal folds here form the anterior and posterior pouches (of von Tröltsch) and help bound Prussak’s space.']},
 lateral_process:{g:G1,t:'Lateral (short) process of malleus',b:['A small knob bulging laterally at the top of the handle — usually the most prominent, chalk-white landmark and the first thing to find when orienting yourself. It sits where the pars tensa meets the pars flaccida.','Clinical: it looks more prominent when the drum is retracted, as the handle is pulled medially and appears foreshortened.']},
 manubrium:{g:G1,t:'Handle of malleus (manubrium)',b:['Embedded in the fibrous layer of the drum, running from the lateral process down to the umbo. It angles downward and backward, so its lower end points posteriorly — a quick way to tell left from right.','Clinical: retraction tilts it more horizontally and makes it look shorter. Redness along the handle and around the periphery is a common early sign of acute otitis media.']},
 umbo:{g:G1,t:'Umbo',b:['The tip of the malleus handle and the deepest point of the drum’s cone, roughly 2 mm medial to the plane of the annulus. It sits close to the centre of the pars tensa and is the apex of the light reflex.','It is the reference point for dividing the pars tensa into quadrants: one line along the handle, one at right angles to it through the umbo.']},
@@ -391,6 +391,10 @@ function segDist(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay;let t=((px-ax)*vx+(p
 function foldY(x){if(x<LP.x)return SP.y+(LP.y-SP.y)*(x-SP.x)/(LP.x-SP.x);return LP.y+(SA.y-LP.y)*(x-LP.x)/(SA.x-LP.x);}
 function isFlac(x,y){return x>SP.x&&x<SA.x&&y>foldY(x);}
 function sOf(x,y){const dx=x-U.x,dy=y-U.y,d=Math.hypot(dx,dy);if(d<1e-6)return 0;return Math.min(1,d/rayLen(dx/d,dy/d));}
+// malleolar folds: a ridge in the drum itself where it is drawn taut from the lateral process (the tent pole) to each tympanic spine;
+// the posterior fold is the longer and more marked of the two, and both fade out at the spines
+function foldRidge(x,y){if(x<=SP.x||x>=SA.x)return 0;const post=x<LP.x,t=(x-LP.x)/((post?SP.x:SA.x)-LP.x),d=y-foldY(x);
+  return(post?0.11:0.075)*ss(1,0.72,t)*Math.exp(-d*d/0.03);}
 function surfZ(x,y){
   const s=sOf(x,y);let z=-D*(1-s)+0.45*Math.sin(Math.PI*s);
   const dl=Math.hypot(x-LP.x,y-LP.y);z+=0.5*Math.exp(-dl*dl/0.22);
@@ -398,6 +402,7 @@ function surfZ(x,y){
   { // umbo: the drum is attached across the spatulate tip of the handle, so the cone's apex is a small rounded area, not a point
     const du=Math.hypot(x-U.x,y-U.y),cap=-D+0.22-0.6*du*du,k=0.06;z=0.5*(z+cap+Math.sqrt((z-cap)**2+k*k));}
   if(isFlac(x,y)){const w=Math.min(1,(y-foldY(x))/0.35);z=z*(1-w)+(0.05+0.42*Math.exp(-dl*dl/0.12))*w;} // the drum still bulges over the lateral process at the top
+  z+=foldRidge(x,y);
   return z;
 }
 function wallZ(x,y){
@@ -448,9 +453,9 @@ function handleFollow(x,y,z){if(!MROT[state.cond])return z;const w=ss(0.75,0.35,
 function condZ(x,y){
   const z0=surfZ(x,y),s=sOf(x,y),g=state.grade;let w=0,z=z0;
   if(state.cond==='aom'){const dh=segDist(x,y,U.x,U.y,LP.x,LP.y);z=z0+1.5*Math.sin(Math.PI*Math.min(1,s))**0.7*ss(0.1,1.2,dh)*ss(1,0.92,s);if(isFlac(x,y))z+=0.35*Math.min(1,(y-foldY(x))/0.3)*ss(1,0.9,s);}
-  else if(state.cond==='ome')z=z0-0.45*(1-s*s)*ss(1.0,0.9,s);
+  else if(state.cond==='ome')z=z0-0.45*(1-s*s)*ss(1.0,0.9,s)+0.6*foldRidge(x,y);
   else if(state.cond==='tsclerosis')z=z0+0.05*plaque(x,y);
-  else if(state.cond==='ret_general'){w=1-s*s;z=z0-1.0*w*ss(1.0,0.9,s);}
+  else if(state.cond==='ret_general'){w=1-s*s;z=z0-1.0*w*ss(1.0,0.9,s)+1.3*foldRidge(x,y);} // the folds stand out as the drum tents over the lateral process
   else if(state.cond==='ret_ps'){const sc=g===4?1.25:1,q=((x+1.7)/(2.1*sc))**2+((y-1.6)/(1.9*sc))**2;
     if(q<1&&!isFlac(x,y)){w=(Math.cos(Math.PI*Math.sqrt(q))*0.5+0.5)*ss(0.12,0.75,segDist(x,y,U.x,U.y,LP.x,LP.y))*ss(0.99,0.85,s);
       const d=[0.6,1.7,4,5][g-1];z=Math.max(z0-d*w,Math.min(z0,wallZ(x,y)+(g===4?0.06:0.22)));}}
@@ -458,7 +463,7 @@ function condZ(x,y){
   return{z:handleFollow(x,y,z),w};
 }
 
-const NS=60,NT=200;
+const NS=90,NT=260;
 const tmGeo=new THREE.BufferGeometry();
 const tmV=[];
 {
@@ -490,6 +495,7 @@ tmV.forEach((v,k)=>{
   let c=[0.72,0.72,0.70];const r=Math.max(0,(v.s-0.82)/0.18);c=c.map((q,i)=>q*(1-r)+[0.64,0.60,0.58][i]*r);
   if(v.flac)c=[0.80,0.63,0.58];
   if(v.dh<0.32){const w=1-v.dh/0.32;c=c.map((q,i)=>q*(1-w)+[0.95,0.92,0.84][i]*w);}
+  {const r=foldRidge(v.x,v.y)/0.11;if(r>0.02){const w=0.8*Math.min(1,1.3*r);c=c.map((q,i)=>q*(1-w)+[0.96,0.95,0.91][i]*w);}}
   if(v.dl<0.45)c=[0.98,0.96,0.90];
   const n=(rnd(k)-0.5)*0.03;tmNat.push(c.map(q=>q+n));
   let g=v.flac?REGC.pars_flaccida:REGC[v.quad];
@@ -521,7 +527,7 @@ function paintTM(){
   const tint=state.cond==='ret_ps'?[0.35,0.5,0.75,0.9][state.grade-1]:state.cond==='ret_attic'?0.4:state.cond==='ret_general'?0.12:0;
   tmV.forEach((v,k)=>{let c=base[k];if(tint&&!state.regions&&v.rw>0){const ao=1-0.55*4*v.rw*(1-v.rw)*Math.min(1,tint*1.4);c=c.map((q,i)=>(q*(1-v.rw*tint)+[0.84,0.5,0.48][i]*v.rw*tint)*ao);}
     if(!state.regions)c=condTint(v,c);
-    if(hi){c=tmMatch(v,hi)?c.map((q,i)=>q*0.35+ACC[i]*0.65):c.map(q=>q*0.55);}arr[k*4]=c[0];arr[k*4+1]=c[1];arr[k*4+2]=c[2];arr[k*4+3]=state.regions||hi?1:1-0.65*Math.exp(-v.dl*v.dl/0.1);});
+    if(hi){const mw=hi==='malleolar_folds'?Math.min(1,2*foldRidge(v.x,v.y)/0.11):tmMatch(v,hi)?1:0;c=c.map((q,i)=>q*0.55*(1-mw)+(q*0.35+ACC[i]*0.65)*mw);}arr[k*4]=c[0];arr[k*4+1]=c[1];arr[k*4+2]=c[2];arr[k*4+3]=state.regions||hi?1:1-0.65*Math.exp(-v.dl*v.dl/0.1);});
   tmGeo.attributes.color.needsUpdate=true;
 }
 const tmMat=holeify(new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:0.8,roughness:0.32,metalness:0,side:THREE.DoubleSide,depthWrite:false}));
@@ -555,11 +561,7 @@ const bone=(c=0xeadcc0)=>new THREE.MeshPhysicalMaterial({color:c,roughness:0.42,
 let foldMeshes=[];
 function buildFolds(){
   foldMeshes.forEach(m=>{membrane.remove(m);m.geometry.dispose();const i=pickables.indexOf(m);if(i>=0)pickables.splice(i,1);});objs.malleolar_folds=[];foldMeshes=[];
-  // one continuous ridge from the posterior to the anterior tympanic spine: it fades into the annulus at each end,
-  // and is thickest where it rises out of the lateral process (it dips into the process rather than butting against it)
-  const x0=SP.x+0.12,x1=SA.x-0.12,pts=[];for(let k=0;k<=40;k++){const x=x0+(x1-x0)*k/40,y=foldY(x),dl=Math.hypot(x-LP.x,y-LP.y);pts.push([x,y,condZ(x,y).z+0.015]);}
-  const fm=holeify(std(0xece6da,{transparent:true,opacity:0.8}));
-  {const m=tag(prof(pts,(s,L)=>{const m=Math.abs(s-L*(LP.x-x0)/(x1-x0));return 0.012+0.06*ss(0,1.6,s)*ss(0,1.6,L-s)*ss(0.12,0.55,m);},fm,160,12),'malleolar_folds');m.userData.hole=true;setHole(m.geometry,(x,y)=>holeSD(x,y));membrane.add(m);foldMeshes.push(m);}
+  // the folds are now a ridge in the drum surface itself (foldRidge), picked and highlighted through the drum
 }
 // annulus
 const annulus=(()=>{const pts=[];for(let k=0;k<=90;k++){const th=NP+k/90*(2*Math.PI-(NP-NA));pts.push([A*1.02*Math.cos(th),B*1.02*Math.sin(th),0.05]);}
