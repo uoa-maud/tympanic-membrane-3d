@@ -35,15 +35,41 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100vh - 
 .lab.cond{background:rgba(120,30,30,.85);border-color:#ff9c8a;z-index:1}.lab.cond::before{background:#ff9c8a}
 .views{position:absolute;left:12px;top:12px;z-index:3;background:rgba(16,19,24,.85);border-color:rgba(255,255,255,.14)}
 .views button{color:#e8eaed}.views button[aria-pressed=true]{background:#e8eaed;color:#101318}
-.hint{position:absolute;left:14px;bottom:10px;margin:0;font-size:13px;color:#9aa3ad;z-index:3;pointer-events:none}
+.hint{margin:0;font-size:13px;color:#9aa3ad;white-space:nowrap}
+/* viewer toolbar: fly-out buttons top-right, panels under them */
+.fly{position:absolute;right:12px;top:12px;z-index:5;display:flex;gap:6px}
+.fly>button{font:inherit;font-size:14px;min-height:44px;padding:0 12px 0 14px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(16,19,24,.85);color:#e8eaed;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.fly>button::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.fly>button[aria-expanded=true]{background:#e8eaed;color:#101318}.fly>button[aria-expanded=true]::after{transform:rotate(-135deg) translate(-2px,0)}
+.fly>button:focus-visible,.pan :focus-visible,.vbar :focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.pan{position:absolute;right:12px;top:64px;z-index:7;width:min(360px,calc(100% - 24px));max-height:calc(100% - 130px);overflow-y:auto;background:rgba(16,19,24,.94);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:14px 14px 12px;color:#e8eaed;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.pan[hidden]{display:none}
+.pan h3{color:#9aa3ad;margin:0 0 8px}.pan h3+*{margin-bottom:14px}.pan>:last-child{margin-bottom:0}
+.pan .tg{background:transparent;border-color:rgba(255,255,255,.18);color:#e8eaed}
+.pan .tg:has(input:disabled){opacity:.45;cursor:default}
+.pan .sub{margin-left:26px}
+.pan .note{color:#9aa3ad}
+.pan .seg{background:transparent;border-color:rgba(255,255,255,.18)}.pan .seg button{color:#e8eaed;flex:1}.pan .seg button[aria-pressed=true]{background:#e8eaed;color:#101318}
+.pan .idx summary{color:#c3cad1}.pan .idx summary:hover{color:#fff}.pan .idx details{border-color:rgba(255,255,255,.12)}
+.pan .chip{background:transparent;border-color:rgba(255,255,255,.18);color:#e8eaed}
+.pan .chip[aria-current=true]{border-color:var(--hi);background:rgba(43,196,212,.22)}
+.pan .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.mini{font:inherit;font-size:13px;min-height:32px;padding:0 10px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:transparent;color:#e8eaed;cursor:pointer}
+/* bottom bar on the viewer */
+.vbar{position:absolute;left:12px;right:12px;bottom:10px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:rgba(16,19,24,.8);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:6px 10px 6px 14px;color:#e8eaed}
+.vbar .hint{flex:1 1 auto}
+.vbar .rng{margin:0;grid-template-columns:auto minmax(80px,150px) 3.4em;gap:8px;font-size:13px}
+.vbar .rng output{color:#9aa3ad}
 #scope{position:absolute;inset:0;pointer-events:none;z-index:2}
 #scope .ring{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 200vmax #000,inset 0 0 40px 18px #000}
 #scope .t{position:absolute;font:600 13px/1 "IBM Plex Sans",sans-serif;color:#c9d0d6;transform:translate(-50%,-50%)}
 #scope .side{color:var(--hi);font-weight:500}
-.legend{position:absolute;right:12px;top:12px;z-index:3;background:rgba(16,19,24,.85);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 10px;color:#e8eaed;font-size:13px;display:grid;gap:4px}
+.legend{position:absolute;right:12px;bottom:70px;z-index:3;background:rgba(16,19,24,.85);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 10px;color:#e8eaed;font-size:13px;display:grid;gap:4px}
 .legend[hidden]{display:none}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
-aside{overflow-y:auto;padding:16px max(2vw,14px) 28px;display:grid;gap:18px;align-content:start}
+aside{display:flex;flex-direction:column;gap:14px;min-height:0;padding:16px max(2vw,14px) 16px}
+aside #info{flex:1 1 auto;min-height:0;overflow-y:auto} /* the notes stay in view: only the card scrolls */
+#info .foot{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .card h2{font-size:21px;line-height:1.15;margin:0 0 2px;font-weight:600}
 .grp{font-size:13px;color:var(--hiInk);margin:0 0 8px}
@@ -89,8 +115,8 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
 #about p{margin:0 0 10px}
 #about ol{margin:0;padding-left:1.4em;display:grid;gap:6px}
 #about li{color:var(--ink)}#about a{color:var(--hiInk)}#about li span{color:var(--mute)}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);height:auto}.stage{height:62vh;min-height:380px;border-radius:0}aside{overflow:visible}}
-@media(max-width:600px){header{padding:12px 14px}.views button{padding:0 10px;font-size:13px}.legend{top:auto;bottom:34px;font-size:12px}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);height:auto}.stage{height:68vh;min-height:420px;border-radius:0}aside #info{overflow:visible}}
+@media(max-width:600px){header{padding:12px 14px}.views button{padding:0 10px;font-size:13px}.legend{font-size:12px;bottom:96px}.fly{top:64px;left:12px;right:auto}.pan{top:116px;left:12px;right:12px;width:auto;max-height:calc(100% - 220px)}.vbar{flex-wrap:nowrap;gap:8px;padding-left:10px}.vbar .hint{display:none}.vbar .rng{flex:1;grid-template-columns:auto minmax(50px,1fr) 2.8em;gap:6px}.vbar .rng label{font-size:12px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -117,8 +143,42 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
     <div class="seg views" id="views" role="group" aria-label="Viewpoint">
       <button data-v="overview" aria-pressed="true">Overview</button><button data-v="scope" aria-pressed="false">Otoscope</button><button data-v="medial" aria-pressed="false">From middle ear</button>
     </div>
+    <div class="fly" role="group" aria-label="Viewer settings">
+      <button id="b-show" aria-expanded="false" aria-controls="p-show">Show</button><button id="b-labels" aria-expanded="false" aria-controls="p-labels">Labels</button><button id="b-parts" aria-expanded="false" aria-controls="p-parts">Parts</button>
+    </div>
+    <div class="pan" id="p-show" hidden role="dialog" aria-label="Show">
+      <h3>Drum</h3>
+      <div class="seg" id="drumMode" role="group" aria-label="How the drum is drawn"><button data-m="normal" aria-pressed="true">Normal</button><button data-m="regions" aria-pressed="false">Regions</button><button data-m="layers" aria-pressed="false">Layers</button></div>
+      <h3>Parts shown</h3>
+      <div class="toggles">
+        <label class="tg"><input type="checkbox" id="t-canal" checked>Ear canal</label>
+        <label class="tg"><input type="checkbox" id="t-walls" checked>Middle-ear cavity</label>
+        <label class="tg"><input type="checkbox" id="t-oss" checked>Ossicles &amp; nerves</label>
+        <label class="tg" title="Cut away the near side of the canal and cavity to see inside"><input type="checkbox" id="t-cut" checked>Cut-away</label>
+      </div>
+    </div>
+    <div class="pan" id="p-labels" hidden role="dialog" aria-label="Labels">
+      <div class="row"><h3 style="margin:0">Label groups</h3><span><button class="mini" id="lb-all">All</button> <button class="mini" id="lb-none">None</button></span></div>
+      <div class="toggles" style="flex-direction:column;align-items:flex-start">
+        <label class="tg" title="Landmarks on the drum, and what you can see through it"><input type="checkbox" id="t-lbDrum">Eardrum</label>
+        <label class="tg" title="Promontory, windows, jugular dome, attic, aditus, Eustachian tube, vessels, cochleariform process, pyramidal eminence"><input type="checkbox" id="t-lbMe">Middle-ear landmarks</label>
+        <label class="tg" title="Ossicles, muscles and tendons, ligaments, and the nerves"><input type="checkbox" id="t-lbOss">Ossicles, tendons, ligaments &amp; nerves</label>
+        <label class="tg sub" title="Heads, necks, processes, crura and footplate"><input type="checkbox" id="t-ossd">Ossicle detail</label>
+        <label class="tg"><input type="checkbox" id="t-lbCanal">Ear canal</label>
+      </div>
+      <p class="note" style="margin-top:12px">Hover over any part, or any underlined name in the notes, to see what it is.</p>
+    </div>
+    <div class="pan" id="p-parts" hidden role="dialog" aria-label="Parts">
+      <p class="note" style="margin-bottom:6px">Choose a part to highlight it and read its note.</p>
+      <div class="idx" id="idx"></div>
+    </div>
     <div class="legend" id="legend" hidden></div>
-    <p class="hint">Drag to rotate · pinch or scroll to zoom</p>
+    <div class="vbar">
+      <p class="hint">Drag to rotate · pinch or scroll to zoom</p>
+      <div class="rng"><label for="r-op">Drum opacity</label><input type="range" id="r-op" min="0.15" max="1" step="0.01" value="0.8"><output id="o-op">80%</output></div>
+      <div class="rng" id="gapRow" hidden title="The real drum is roughly 0.05–0.1 mm thick; the spacing between its layers is exaggerated to show them"><label for="r-gap">Layer spacing</label><input type="range" id="r-gap" min="0" max="2" step="0.05" value="1.1"><output id="o-gap">1.1 mm</output></div>
+      <button class="mini" id="resetView" title="Return to this view's starting camera">Reset view</button>
+    </div>
   </section>
   <aside>
     <div>
@@ -157,31 +217,6 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
       <div class="rng" id="gradeRow" hidden><label for="r-grade">Grade</label><input type="range" id="r-grade" min="1" max="4" step="1" value="2"><output id="o-grade">II</output></div>
     </div>
     <div class="card" id="info" aria-live="polite"></div>
-    <div>
-      <h3>Show</h3>
-      <div class="toggles">
-        <label class="tg"><input type="checkbox" id="t-regions">Drum regions</label>
-        <label class="tg"><input type="checkbox" id="t-layers">Drum layers</label>
-        <label class="tg"><input type="checkbox" id="t-canal" checked>Ear canal</label>
-        <label class="tg"><input type="checkbox" id="t-cut" checked>Cut-away</label>
-        <label class="tg"><input type="checkbox" id="t-oss" checked>Ossicles &amp; nerves</label>
-        <label class="tg"><input type="checkbox" id="t-walls" checked>Middle-ear cavity</label>
-      </div>
-      <h3 style="margin-top:16px">Labels</h3>
-      <div class="toggles">
-        <label class="tg" title="Landmarks on the drum, and what you can see through it"><input type="checkbox" id="t-lbDrum">Eardrum</label>
-        <label class="tg" title="Promontory, windows, jugular dome, attic, aditus, Eustachian tube, cochleariform process, pyramidal eminence"><input type="checkbox" id="t-lbMe">Middle-ear landmarks</label>
-        <label class="tg" title="Ossicles, muscles and tendons, ligaments, and the chorda tympani and facial nerve"><input type="checkbox" id="t-lbOss">Ossicles, tendons, ligaments &amp; nerves</label>
-        <label class="tg" title="Heads, necks, processes, crura and footplate"><input type="checkbox" id="t-ossd">Ossicle detail</label>
-        <label class="tg"><input type="checkbox" id="t-lbCanal">Ear canal</label>
-      </div>
-      <p class="note" style="margin-top:8px">Hover over any part, or any underlined name in the notes, to see what it is.</p>
-      <div class="rng"><label for="r-op">Drum opacity</label><input type="range" id="r-op" min="0.15" max="1" step="0.01" value="0.8"><output id="o-op">80%</output></div>
-      <div class="rng"><label for="r-gap">Layer spacing</label><input type="range" id="r-gap" min="0" max="2" step="0.05" value="1.1"><output id="o-gap">1.1 mm</output></div>
-      <p class="note" style="margin-top:6px">The real drum is roughly 0.05–0.1 mm thick; layer spacing is exaggerated to show structure.</p>
-    </div>
-    <div class="idx" id="idx"></div>
-    <p class="note">Geometry is a hand-built teaching approximation from standard anatomical descriptions, not a scan. Colours are idealised.</p>
   </aside>
 </main>
 <dialog id="about" aria-labelledby="aboutTitle">
@@ -224,7 +259,7 @@ const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t
 /* ---------------- teaching content ---------------- */
 const G1='Tympanic membrane',G2='Ear canal',G3='Middle ear',G4='Ossicle landmarks';
 const INFO={
-tm_overview:{g:G1,t:'Tympanic membrane',b:['Roughly 9–10 mm tall and 8–9 mm wide (area about 85 mm²). It sits at about 45–55° to the canal floor and is pulled medially into a shallow cone by the handle of the malleus, with the umbo at its deepest point.','Healthy drums are pearly grey and translucent. Use the otoscope view, switch on “Drum regions” to see how it is divided for describing findings, and try the conditions above.']},
+tm_overview:{g:G1,t:'Tympanic membrane',b:['Roughly 9–10 mm tall and 8–9 mm wide (area about 85 mm²). It sits at about 45–55° to the canal floor and is pulled medially into a shallow cone by the handle of the malleus, with the umbo at its deepest point.','Healthy drums are pearly grey and translucent. Use the otoscope view, choose Show → Drum → Regions to see how it is divided for describing findings, and try the conditions above.']},
 pars_tensa:{g:G1,t:'Pars tensa',b:['The large, taut lower portion — most of the drum’s area. Its middle fibrous layer holds organised collagen fibres (outer radial, inner circular) that keep it tense and conical so it vibrates efficiently. It is anchored at its edge by the fibrocartilaginous annulus.','Clinical: perforations are described by quadrant, and as central (a rim of drum remains) or marginal (reaching the annulus). Tympanosclerosis plaques form here; healed perforations often leave thin “dimeric” segments without a fibrous layer, which retract easily.']},
 pars_flaccida:{g:G1,t:'Pars flaccida (Shrapnell’s membrane)',b:['Small, roughly triangular area above the anterior and posterior malleolar folds. There is no annulus here — it attaches straight to bone at the notch of Rivinus — and its fibrous layer is thin and loosely arranged, so it is floppy and moves readily with pressure change. Prussak’s space lies just medial to it.','Clinical: with sustained negative middle-ear pressure it is the usual site of attic retraction pockets and primary acquired (attic) cholesteatoma. A drum check isn’t complete until you have looked above the lateral process.']},
 malleolar_folds:{g:G1,t:'Malleolar folds',b:['Two fine, pale ridges in the drum itself, where it is drawn taut from the lateral process of the malleus (which tents it outwards) to the anterior and posterior tympanic spines at either end of the notch of Rivinus. They run up and outwards in a shallow V from the lateral process, the posterior fold usually longer and more obvious, and mark the boundary between pars tensa (below) and pars flaccida (above).','Clinical: subtle in a normal drum. With retraction the drum tents more tightly over the lateral process, so the folds sharpen and stand out along with it.','On the medial side, mucosal folds here form the anterior and posterior pouches (of von Tröltsch) and help bound Prussak’s space.']},
@@ -1044,15 +1079,30 @@ function applyVis(){
   const cc=state.cut?[cavCut,atticCut]:[];mucMat.clippingPlanes=cc;boneOut.clippingPlanes=cc;fluidMat.clippingPlanes=[fluidPlane,...cc];
   layerMeshes.epidermis.position.z=state.gap;layerMeshes.mucosa.position.z=-state.gap;
   $('#legend').hidden=!state.regions;
-  for(const k of TOGGLES)$('#t-'+k).checked=state[k];
+  for(const k of TOGGLES){const el=$('#t-'+k);if(el)el.checked=state[k];}
+  document.querySelectorAll('#drumMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===(state.layers?'layers':state.regions?'regions':'normal')));
+  $('#t-ossd').disabled=!state.lbOss;$('#gapRow').hidden=!state.layers;
+  $('#t-cut').disabled=!state.canal&&!state.walls;
   syncURL();
 }
 $('#legend').innerHTML=Object.keys(REGC).map(k=>`<div><i style="background:rgb(${REGC[k].map(v=>Math.round(v*255)).join(',')})"></i>${REGN[k]}</div>`).join('')+'<div><i style="background:#f2f2ec"></i>Malleus handle &amp; umbo</div>';
-for(const k of TOGGLES)$('#t-'+k).addEventListener('change',e=>{state[k]=e.target.checked;if(k==='regions')paintTM();if(k==='layers'&&e.target.checked&&!state.sel)select('lamina_propria');applyVis();});
+for(const k of TOGGLES)$('#t-'+k)?.addEventListener('change',e=>{if(k==='lbOss'&&!e.target.checked)state.ossd=false;state[k]=e.target.checked;if(k==='regions')paintTM();if(k==='layers'&&e.target.checked&&!state.sel)select('lamina_propria');applyVis();});
 function setOpacity(v){tmMat.opacity=v;$('#r-op').value=v;$('#o-op').textContent=Math.round(v*100)+'%';}
 function setGap(v){state.gap=v;$('#r-gap').value=v;$('#o-gap').textContent=v.toFixed(1)+' mm';}
 $('#r-op').addEventListener('input',e=>{setOpacity(+e.target.value);syncURL();});
 $('#r-gap').addEventListener('input',e=>{setGap(+e.target.value);applyVis();});
+// drum: one three-way choice (regions and layers are alternative ways of drawing it)
+$('#drumMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
+  state.regions=m==='regions';state.layers=m==='layers';paintTM();if(state.layers&&!state.sel)select('lamina_propria');applyVis();});
+$('#lb-all').addEventListener('click',()=>{for(const k of['lbDrum','lbMe','lbOss','lbCanal'])state[k]=true;applyVis();});
+$('#lb-none').addEventListener('click',()=>{for(const k of['lbDrum','lbMe','lbOss','lbCanal','ossd'])state[k]=false;applyVis();});
+$('#resetView').addEventListener('click',()=>setView(state.view));
+// fly-out panels on the viewer: one open at a time; close on outside click, Esc, or the button again
+const FLY=[['#b-show','#p-show'],['#b-labels','#p-labels'],['#b-parts','#p-parts']];
+function openFly(btn){for(const[b,p]of FLY){const on=b===btn&&$(b).getAttribute('aria-expanded')!=='true';$(b).setAttribute('aria-expanded',on);$(p).hidden=!on;if(on){const f=$(p).querySelector('button,input,summary');f&&f.focus({preventScroll:true});}}}
+for(const[b]of FLY)$(b).addEventListener('click',()=>openFly(b));
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.fly,.pan'))openFly(null);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=FLY.find(([b])=>$(b).getAttribute('aria-expanded')==='true');if(open){openFly(null);$(open[0]).focus();}}});
 $('#cond').addEventListener('change',e=>{state.cond=e.target.value;const c=CONDS[state.cond];$('#gradeRow').hidden=!c.g;state.sel=null;clearHi();applyCondition();
   if(state.cond!=='normal'&&state.view==='overview')setView('scope');showInfo(state.cond==='normal'?'tm_overview':state.cond);});
 $('#r-grade').addEventListener('input',e=>{state.grade=+e.target.value;$('#o-grade').textContent=ROMAN[state.grade-1];applyCondition();showInfo(state.cond);});
@@ -1082,14 +1132,15 @@ const TERM_ID={},TERM_RE=(()=>{const all=[];for(const id in TERMS)for(const t of
 const linkify=(txt,self)=>txt.replace(TERM_RE,m=>{const id=TERM_ID[m.toLowerCase()];return id===self?m:`<span class="ref" data-id="${id}" tabindex="0">${m}</span>`;});
 const para=(p,self)=>{p=linkify(p,self);return para0(p);};
 const para0=p=>p.startsWith('Clinical:')||p.startsWith('Audiology:')?`<p class="clin"><strong>${p.split(':')[0]}:</strong>${p.slice(p.indexOf(':')+1)}</p>`:`<p>${p}</p>`;
+const FOOT='<p class="note foot">Geometry is a hand-built teaching approximation from standard anatomical descriptions, not a scan. Colours are idealised.</p>';
 function showInfo(id){
   if(CONDS[id]&&id!=='normal'){const c=CONDS[id];let h=`<p class="grp">Condition · ${state.ear>0?'right':'left'} ear</p><h2>${c.t}</h2>`;
     if(c.g)h+=`<p class="grade"><strong>${c.scale} ${c.g[state.grade-1]}</strong></p>`;
     if(holePct)h+=`<p class="grade">About <strong>${holePct}%</strong> of the pars tensa is missing.</p>`;
-    $('#info').innerHTML=h+c.b.map(p=>para(p)).join('');return;}
+    $('#info').innerHTML=h+c.b.map(p=>para(p)).join('')+FOOT;return;}
   const it=INFO[id]||INFO.tm_overview;let body=it.b.map(p=>para(p,id)).join('');
   if(id==='cone_of_light')body+=`<p class="clin">Showing a <strong>${state.ear>0?'right':'left'}</strong> ear — the reflex is at about ${state.ear>0?'5':'7'} o’clock.${!coneOn()?' It is hidden with this condition.':''}</p>`;
-  $('#info').innerHTML=`<p class="grp">${it.g}</p><h2>${it.t}</h2>${body}`;
+  $('#info').innerHTML=`<p class="grp">${it.g}</p><h2>${it.t}</h2>${body}${FOOT}`;
 }
 function clearHi(){for(const k in objs)for(const m of objs[k])if(m.material&&m.material.emissive)m.material.emissive.setHex(0);}
 const hiOf=ids=>[state.hover,state.sel].find(i=>i&&ids.includes(i))||null; // the part to tint in a vertex-painted mesh: hover wins

@@ -9,7 +9,7 @@ Interactive 3D model of the ear canal, tympanic membrane and middle ear for teac
 - **Tympanic membrane:** pars tensa and pars flaccida, malleolar folds, lateral process, handle of malleus, umbo, cone of light, fibrocartilaginous annulus, notch of Rivinus. You can colour the quadrants and pars flaccida, and pull apart the three layers (epidermis, lamina propria with radial and circular fibres, mucosa).
 - **Ear canal:** cartilaginous part (with hairs and wax), bony part, isthmus, anterior recess.
 - **Middle ear:** mucosa-lined cavity with vessels, promontory, oval and round windows, jugular dome, aditus, Eustachian tube; malleus, incus and stapes, ligaments, chorda tympani, facial nerve, tensor tympani and stapedius.
-- **Ossicle detail (optional):** switch on “Ossicle detail” under Labels to label the head, neck, anterior and lateral processes and handle of the malleus; the body, short, long and lenticular processes of the incus; the head, crura and footplate of the stapes; the tensor tympani and stapedius tendons, cochleariform process, pyramidal eminence and the superior malleal and posterior incudal ligaments. These smaller labels hide when they would overlap another label and come back as you zoom in.
+- **Ossicle detail (optional):** open Labels on the viewer and switch on “Ossicle detail” (under the ossicles group) to label the head, neck, anterior and lateral processes and handle of the malleus; the body, short, long and lenticular processes of the incus; the head, crura and footplate of the stapes; the tensor tympani and stapedius tendons, cochleariform process, pyramidal eminence and the superior malleal and posterior incudal ligaments. These smaller labels hide when they would overlap another label and come back as you zoom in.
 - **Views:** overview (cut away, including the lateral attic wall so the malleus head and incus body show), otoscope (clock face, anterior/posterior markers), and looking at the drum from the middle ear. You can switch between right and left ears.
 - **Conditions:**
   - small central, subtotal, marginal posterosuperior and attic perforations, each with an approximate % of the pars tensa missing
@@ -21,6 +21,8 @@ Interactive 3D model of the ear canal, tympanic membrane and middle ear for teac
   - tympanosclerosis, grommet (ventilation tube), otosclerosis with Schwartze’s sign, glomus tympanicum and glomus jugulare (pulsating, “rising sun”)
 
 Tap any structure for a short teaching note with clinical and audiology points. Hover over any part to see its name (handy for the many parts without a label), and hover over an underlined name in a note to highlight that part in 3D; click it to open its note.
+
+**Layout:** the condition and its teaching note stay pinned in the side panel. On the viewer, **Show** chooses how the drum is drawn (Normal, Regions or Layers) and which parts are shown, **Labels** switches label groups on and off, and **Parts** lists every structure; the bar along the bottom has drum opacity, layer spacing (in Layers mode) and Reset view.
 
 **Labels** come in groups you can switch on and off: Eardrum (landmarks on the drum and what you can see through it), Middle-ear landmarks, Ossicles, tendons, ligaments & nerves (including the malleal, incudal and annular ligaments, the chorda tympani and the facial nerve), Ossicle detail and Ear canal.
 
