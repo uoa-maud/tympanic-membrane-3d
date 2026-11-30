@@ -23,7 +23,7 @@ h1{font-size:clamp(22px,2.6vw,32px);line-height:1.05;margin:0;font-weight:600;te
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink);padding:0 14px;min-height:44px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg button:focus-visible,.chip:focus-visible,.lab:focus-visible,select:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.seg button:focus-visible,.lab:focus-visible,select:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100vh - 86px);min-height:560px}
 .stage{position:relative;background:radial-gradient(ellipse at 50% 40%,#1b2028 0%,var(--well) 70%);overflow:hidden;border-radius:0 14px 14px 0}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -50,9 +50,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100vh - 
 .pan .sub{margin-left:26px}
 .pan .note{color:#9aa3ad}
 .pan .seg{background:transparent;border-color:rgba(255,255,255,.18)}.pan .seg button{color:#e8eaed;flex:1}.pan .seg button[aria-pressed=true]{background:#e8eaed;color:#101318}
-.pan .idx summary{color:#c3cad1}.pan .idx summary:hover{color:#fff}.pan .idx details{border-color:rgba(255,255,255,.12)}
-.pan .chip{background:transparent;border-color:rgba(255,255,255,.18);color:#e8eaed}
-.pan .chip[aria-current=true]{border-color:var(--hi);background:rgba(43,196,212,.22)}
 .pan .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .mini{font:inherit;font-size:13px;min-height:32px;padding:0 10px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:transparent;color:#e8eaed;cursor:pointer}
 /* bottom bar on the viewer */
@@ -84,19 +81,15 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
 .rng{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.4em;align-items:center;gap:10px;font-size:14px;margin-top:10px}
 .rng[hidden]{display:none}
 .rng input{accent-color:var(--hi);width:100%;height:28px}.rng output{text-align:right;color:var(--mute);white-space:nowrap}
-.idx{display:grid;gap:4px}
-.idx details{border-bottom:1px solid var(--line)}
-.idx summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);border-radius:8px}
-.idx summary::-webkit-details-marker{display:none}
-.idx summary::after{content:"";width:8px;height:8px;margin-right:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
-.idx details[open] summary::after{transform:rotate(-135deg) translate(-2px,0)}
-.idx summary:hover{color:var(--ink)}.idx summary:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
-.idx summary small{font-weight:400;margin-left:6px}
-.idx .chips{padding:2px 0 14px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font:inherit;font-size:14px;min-height:36px;padding:0 11px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.chip[aria-current=true]{border-color:var(--hi);background:color-mix(in srgb,var(--hi) 18%,var(--card))}
 .note{font-size:13px;color:var(--mute);margin:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pp{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:8px}
+.pp select{font-size:15px;padding:0 8px}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px}.cardtop .grp{margin:0}
+.step{display:inline-flex;align-items:center;gap:2px;flex:none;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{font:inherit;font-size:18px;line-height:1;width:40px;min-height:36px;border:0;background:none;color:var(--ink);cursor:pointer}
+.step button:hover{background:color-mix(in srgb,var(--hi) 14%,var(--card))}.step button:focus-visible{outline:2px solid var(--hi);outline-offset:-2px}
+.step span{font-size:13px;color:var(--mute);min-width:5.2em;text-align:center;white-space:nowrap}
 .ref{border-bottom:1px dotted var(--hiInk);cursor:pointer;border-radius:3px}
 .ref:hover,.ref:focus-visible{color:var(--hiInk);background:color-mix(in srgb,var(--hi) 14%,transparent);outline:none}
 #tip{position:absolute;left:0;top:0;z-index:4;pointer-events:none;font:500 13px/1.2 "IBM Plex Sans",sans-serif;color:#fff;background:rgba(10,12,16,.88);border:1px solid var(--hi);border-radius:8px;padding:5px 9px;white-space:nowrap}
@@ -144,7 +137,7 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
       <button data-v="overview" aria-pressed="true">Overview</button><button data-v="scope" aria-pressed="false">Otoscope</button><button data-v="medial" aria-pressed="false">From middle ear</button>
     </div>
     <div class="fly" role="group" aria-label="Viewer settings">
-      <button id="b-show" aria-expanded="false" aria-controls="p-show">Show</button><button id="b-labels" aria-expanded="false" aria-controls="p-labels">Labels</button><button id="b-parts" aria-expanded="false" aria-controls="p-parts">Parts</button>
+      <button id="b-show" aria-expanded="false" aria-controls="p-show">Show</button><button id="b-labels" aria-expanded="false" aria-controls="p-labels">Labels</button>
     </div>
     <div class="pan" id="p-show" hidden role="dialog" aria-label="Show">
       <h3>Drum</h3>
@@ -167,10 +160,6 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
         <label class="tg"><input type="checkbox" id="t-lbCanal">Ear canal</label>
       </div>
       <p class="note" style="margin-top:12px">Hover over any part, or any underlined name in the notes, to see what it is.</p>
-    </div>
-    <div class="pan" id="p-parts" hidden role="dialog" aria-label="Parts">
-      <p class="note" style="margin-bottom:6px">Choose a part to highlight it and read its note.</p>
-      <div class="idx" id="idx"></div>
     </div>
     <div class="legend" id="legend" hidden></div>
     <div class="vbar">
@@ -215,6 +204,10 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
         </optgroup>
       </select>
       <div class="rng" id="gradeRow" hidden><label for="r-grade">Grade</label><input type="range" id="r-grade" min="1" max="4" step="1" value="2"><output id="o-grade">II</output></div>
+    </div>
+    <div class="parts">
+      <h3>Parts</h3>
+      <div class="pp"><label class="vh" for="pGroup">Group</label><select id="pGroup"></select><label class="vh" for="pPart">Part</label><select id="pPart"></select></div>
     </div>
     <div class="card" id="info" aria-live="polite"></div>
   </aside>
@@ -1093,12 +1086,12 @@ $('#r-op').addEventListener('input',e=>{setOpacity(+e.target.value);syncURL();})
 $('#r-gap').addEventListener('input',e=>{setGap(+e.target.value);applyVis();});
 // drum: one three-way choice (regions and layers are alternative ways of drawing it)
 $('#drumMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
-  state.regions=m==='regions';state.layers=m==='layers';paintTM();if(state.layers&&!state.sel)select('lamina_propria');applyVis();});
+  state.regions=m==='regions';state.layers=m==='layers';state.autoLayers=false;paintTM();if(state.layers&&!state.sel)select('lamina_propria');applyVis();});
 $('#lb-all').addEventListener('click',()=>{for(const k of['lbDrum','lbMe','lbOss','lbCanal'])state[k]=true;applyVis();});
 $('#lb-none').addEventListener('click',()=>{for(const k of['lbDrum','lbMe','lbOss','lbCanal','ossd'])state[k]=false;applyVis();});
 $('#resetView').addEventListener('click',()=>setView(state.view));
 // fly-out panels on the viewer: one open at a time; close on outside click, Esc, or the button again
-const FLY=[['#b-show','#p-show'],['#b-labels','#p-labels'],['#b-parts','#p-parts']];
+const FLY=[['#b-show','#p-show'],['#b-labels','#p-labels']];
 function openFly(btn){for(const[b,p]of FLY){const on=b===btn&&$(b).getAttribute('aria-expanded')!=='true';$(b).setAttribute('aria-expanded',on);$(p).hidden=!on;if(on){const f=$(p).querySelector('button,input,summary');f&&f.focus({preventScroll:true});}}}
 for(const[b]of FLY)$(b).addEventListener('click',()=>openFly(b));
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.fly,.pan'))openFly(null);});
@@ -1108,9 +1101,20 @@ $('#cond').addEventListener('change',e=>{state.cond=e.target.value;const c=CONDS
 $('#r-grade').addEventListener('input',e=>{state.grade=+e.target.value;$('#o-grade').textContent=ROMAN[state.grade-1];applyCondition();showInfo(state.cond);});
 
 const groups={};for(const id in INFO)(groups[INFO[id].g]=groups[INFO[id].g]||[]).push(id);
-// the index of parts folds under its headings; a group opens by itself when one of its parts is selected
-$('#idx').innerHTML=Object.keys(groups).map(g=>`<details data-g="${g}"><summary><span>${g}<small>${groups[g].length}</small></span></summary><div class="chips">${groups[g].map(id=>`<button class="chip" data-id="${id}">${INFO[id].t.replace(/ \(.*\)/,'')}</button>`).join('')}</div></details>`).join('');
-$('#idx').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)select(b.dataset.id);});
+// parts picker (side panel): a group and a part; the notes card has ‹ n of N › to step through the group
+const pGroup=$('#pGroup'),pPart=$('#pPart'),GNAMES=Object.keys(groups);
+pGroup.innerHTML=GNAMES.map(g=>`<option>${g}</option>`).join('');
+const plain=id=>INFO[id].t.replace(/ \(.*\)/,'');
+function fillParts(g,selId){pPart.innerHTML=(selId&&groups[g].includes(selId)?'':'<option value="">Choose a part…</option>')+groups[g].map(id=>`<option value="${id}">${plain(id)}</option>`).join('');pPart.value=selId&&groups[g].includes(selId)?selId:'';}
+function syncParts(){const id=state.sel&&INFO[state.sel]?state.sel:null;if(id){pGroup.value=INFO[id].g;fillParts(INFO[id].g,id);}else fillParts(pGroup.value,null);}
+pGroup.addEventListener('change',()=>{fillParts(pGroup.value,null);});
+pPart.addEventListener('change',()=>{if(pPart.value&&pPart.value!==state.sel)select(pPart.value);});
+function stepPart(d){const g=pGroup.value,L=groups[g],i=state.sel?L.indexOf(state.sel):-1;const n=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;if(L[n]!==state.sel)select(L[n]);}
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;const t=e.target;
+  if(t.closest&&t.closest('input,select,textarea,[contenteditable],dialog'))return;e.preventDefault();stepPart(e.key==='ArrowRight'?1:-1);});
+$('#info').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b)stepPart(+b.dataset.step);});
+const stepper=()=>{const g=pGroup.value,L=groups[g],i=state.sel?L.indexOf(state.sel):-1;
+  return `<span class="step" role="group" aria-label="Step through ${g}"><button data-step="-1" aria-label="Previous part" title="Previous part (←)">‹</button><span>${i<0?L.length+' parts':(i+1)+' of '+L.length}</span><button data-step="1" aria-label="Next part" title="Next part (→)">›</button></span>`;};
 
 // structure names in the notes become hover/click links to the part
 const TERMS={pars_tensa:['pars tensa'],pars_flaccida:['pars flaccida','Shrapnell’s membrane'],malleolar_folds:['malleolar folds','malleolar fold'],
@@ -1134,13 +1138,13 @@ const para=(p,self)=>{p=linkify(p,self);return para0(p);};
 const para0=p=>p.startsWith('Clinical:')||p.startsWith('Audiology:')?`<p class="clin"><strong>${p.split(':')[0]}:</strong>${p.slice(p.indexOf(':')+1)}</p>`:`<p>${p}</p>`;
 const FOOT='<p class="note foot">Geometry is a hand-built teaching approximation from standard anatomical descriptions, not a scan. Colours are idealised.</p>';
 function showInfo(id){
-  if(CONDS[id]&&id!=='normal'){const c=CONDS[id];let h=`<p class="grp">Condition · ${state.ear>0?'right':'left'} ear</p><h2>${c.t}</h2>`;
+  if(CONDS[id]&&id!=='normal'){const c=CONDS[id];syncParts();let h=`<div class="cardtop"><p class="grp">Condition · ${state.ear>0?'right':'left'} ear</p>${stepper()}</div><h2>${c.t}</h2>`;
     if(c.g)h+=`<p class="grade"><strong>${c.scale} ${c.g[state.grade-1]}</strong></p>`;
     if(holePct)h+=`<p class="grade">About <strong>${holePct}%</strong> of the pars tensa is missing.</p>`;
     $('#info').innerHTML=h+c.b.map(p=>para(p)).join('')+FOOT;return;}
   const it=INFO[id]||INFO.tm_overview;let body=it.b.map(p=>para(p,id)).join('');
   if(id==='cone_of_light')body+=`<p class="clin">Showing a <strong>${state.ear>0?'right':'left'}</strong> ear — the reflex is at about ${state.ear>0?'5':'7'} o’clock.${!coneOn()?' It is hidden with this condition.':''}</p>`;
-  $('#info').innerHTML=`<p class="grp">${it.g}</p><h2>${it.t}</h2>${body}${FOOT}`;
+  syncParts();$('#info').innerHTML=`<div class="cardtop"><p class="grp">${it.g}</p>${stepper()}</div><h2>${it.t}</h2>${body}${FOOT}`;
 }
 function clearHi(){for(const k in objs)for(const m of objs[k])if(m.material&&m.material.emissive)m.material.emissive.setHex(0);}
 const hiOf=ids=>[state.hover,state.sel].find(i=>i&&ids.includes(i))||null; // the part to tint in a vertex-painted mesh: hover wins
@@ -1155,12 +1159,13 @@ function applyHi(){
 function setHover(id,src='text'){id=id||null;state.hoverSrc=src;if(id===state.hover)return;state.hover=id;applyHi();}
 function select(id){
   state.sel=state.sel===id?null:id;
-  if(['epidermis','lamina_propria','mucosa'].includes(state.sel)&&!state.layers){state.layers=true;applyVis();}
+  // a drum-layer part switches the drum to Layers mode; if that is how Layers came on, leaving the layers switches it back
+  const isLayer=['epidermis','lamina_propria','mucosa'].includes(state.sel);
+  if(isLayer&&!state.layers){state.layers=true;state.regions=false;state.autoLayers=true;paintTM();applyVis();}
+  else if(!isLayer&&state.autoLayers){state.autoLayers=false;if(state.layers){state.layers=false;applyVis();}}
   if(state.sel&&INFO[state.sel]&&INFO[state.sel].g===G4&&!(state.ossd&&state.oss)){state.ossd=state.oss=true;applyVis();}
   showInfo(state.sel||(state.cond!=='normal'?state.cond:'tm_overview'));
   state.hover=null;applyHi();
-  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-current',b.dataset.id===state.sel));
-  if(state.sel&&INFO[state.sel]){const d=document.querySelector(`#idx details[data-g="${INFO[state.sel].g}"]`);if(d)d.open=true;}
   syncURL();
 }
 
@@ -1199,10 +1204,10 @@ canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)
     const r=stage.getBoundingClientRect();tip.textContent=named!==id&&LABELS.some(L=>L.id===id&&L.el.style.display!=='none')?INFO[named].t:n;tip.hidden=false; // bone already labelled: name just the part
     const x=Math.min(ev.clientX-r.left+14,r.width-tip.offsetWidth-6),y=ev.clientY-r.top+16;tip.style.transform=`translate(${x}px,${y}px)`;});});
 canvas.addEventListener('pointerleave',()=>{hoverEv=null;hideTip();setHover(null);canvas.style.cursor='';});
-// hover a name in the notes (or a chip in the index) to highlight the part
-for(const box of[$('#info'),$('#idx')]){
-  box.addEventListener('mouseover',e=>{const t=e.target.closest('.ref,.chip');if(t)setHover(t.dataset.id);});
-  box.addEventListener('mouseout',e=>{const t=e.target.closest('.ref,.chip');if(t&&!t.contains(e.relatedTarget))setHover(null);});
+// hover a name in the notes to highlight the part
+for(const box of[$('#info')]){
+  box.addEventListener('mouseover',e=>{const t=e.target.closest('.ref');if(t)setHover(t.dataset.id);});
+  box.addEventListener('mouseout',e=>{const t=e.target.closest('.ref');if(t&&!t.contains(e.relatedTarget))setHover(null);});
   box.addEventListener('focusin',e=>{const t=e.target.closest('.ref');if(t)setHover(t.dataset.id);});
   box.addEventListener('focusout',e=>{if(e.target.closest('.ref'))setHover(null);});
 }

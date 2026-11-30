@@ -22,7 +22,7 @@ Interactive 3D model of the ear canal, tympanic membrane and middle ear for teac
 
 Tap any structure for a short teaching note with clinical and audiology points. Hover over any part to see its name (handy for the many parts without a label), and hover over an underlined name in a note to highlight that part in 3D; click it to open its note.
 
-**Layout:** the condition and its teaching note stay pinned in the side panel. On the viewer, **Show** chooses how the drum is drawn (Normal, Regions or Layers) and which parts are shown, **Labels** switches label groups on and off, and **Parts** lists every structure; the bar along the bottom has drum opacity, layer spacing (in Layers mode) and Reset view.
+**Layout:** the condition and its teaching note stay pinned in the side panel. On the viewer, **Show** chooses how the drum is drawn (Normal, Regions or Layers) and which parts are shown, **Labels** switches label groups on and off; under the condition, **Parts** picks a group and a part, and the ‹ › arrows on the note (or the ← → keys) step through each part in turn without covering the model; the bar along the bottom has drum opacity, layer spacing (in Layers mode) and Reset view.
 
 **Labels** come in groups you can switch on and off: Eardrum (landmarks on the drum and what you can see through it), Middle-ear landmarks, Ossicles, tendons, ligaments & nerves (including the malleal, incudal and annular ligaments, the chorda tympani and the facial nerve), Ossicle detail and Ear canal.
 
