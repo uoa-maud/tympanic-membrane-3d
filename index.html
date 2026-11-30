@@ -908,32 +908,27 @@ function applyCondition(){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,4));g.setIndex(idx);g.computeVertexNormals();
     const m=condMesh(new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,roughness:0.95,side:THREE.DoubleSide,depthWrite:false})));m.renderOrder=2;
   }
-  if(C==='aom'){ // injected vessels: radial from the annulus and running down the handle
-    const vm=std(0x9a1a1e,{transparent:true,opacity:0.5,roughness:0.4}),on=(x,y)=>[x,y,condZ(x,y).z+0.04];
-    for(let k=0;k<22;k++){const a0=k/22*Math.PI*2+0.3*rnd(k+3),L=0.2+0.35*rnd(k+40),pts=[];
-      for(let t=0;t<=12;t++){const s=0.97-L*t/12,a=a0+0.025*Math.sin(t*0.7+k)+0.012*Math.sin(t*2.1+2*k),dx=Math.cos(a),dy=Math.sin(a),x=U.x+dx*rayLen(dx,dy)*s,y=U.y+dy*rayLen(dx,dy)*s;if(isFlac(x,y)&&t)break;pts.push(on(x,y));}
-      if(pts.length>3)condMesh(tube(pts,0.012+0.008*rnd(k+70),vm,24));}
-    for(const sd of[-1,1]){const nx=-H.y*sd,ny=H.x*sd,pts=[];for(let t=0;t<=14;t++){const f=t/14,o=0.16+0.02*Math.sin(f*5+sd);pts.push(on(LP.x+(U.x-LP.x)*f+nx*o,LP.y+(U.y-LP.y)*f+ny*o));}condMesh(tube(pts,0.02,vm,40));}
+  { // drum vessels: branching trees that fork repeatedly, getting finer and fanning out towards the edge.
+    // Normal drum: a faint vascular strip down beside the handle with a few fine twigs from the rim. AOM: the same, injected, plus many radial vessels from the rim.
+    const aom=C==='aom',vm=aom?std(0x9a1a1e,{transparent:true,opacity:0.55,roughness:0.4}):std(0xb85a56,{transparent:true,opacity:0.16,roughness:0.5,depthWrite:false});
+    const id=aom?'cond':'vascular_strip',on=(x,y)=>[x,y,condZ(x,y).z+0.025];if(!aom)objs.vascular_strip=[];let seed=aom?500:100;const R=()=>rnd(seed++*1.37+0.11);
+    const emit=(pts,r0,r1)=>{let run=[];const flush=()=>{if(run.length>3){const n=run.length,m=prof(run.map(p=>on(p[0],p[1])),(s,L)=>r0+(r1-r0)*s/L,vm,Math.max(10,n*2),6);
+        m.userData.id=id;m.renderOrder=1;condPick.push(m);if(!aom)objs.vascular_strip.push(m);patho.add(m);}run=[];};
+      for(const p of pts){if(holeSD(p[0],p[1])>0.08&&sOf(p[0],p[1])<0.985)run.push(p);else flush();}flush();};
+    // grow one vessel from (x,y) heading a, wandering slightly; it sheds side branches that bend outwards (towards the rim) and are thinner
+    const grow=(x,y,a,len,r,depth,out)=>{const pts=[[x,y]],st=0.07,n=Math.max(3,Math.round(len/st));let nextB=0.25+0.35*R();
+      for(let k=1;k<=n;k++){const ox=x-U.x,oy=y-U.y,ra=Math.atan2(oy,ox);let d=Math.atan2(Math.sin(ra-a),Math.cos(ra-a));a+=(R()-0.5)*0.32+out*0.04*d;
+        x+=Math.cos(a)*st;y+=Math.sin(a)*st;pts.push([x,y]);if(sOf(x,y)>0.985)break;
+        if(depth>0&&k*st>nextB*len){nextB+=0.22+0.3*R();const side=R()<0.5?-1:1,ba=a+side*(0.45+0.5*R());grow(x,y,ba,len*(0.38+0.25*R()),r*0.62,depth-1,1);}}
+      emit(pts,r,r*0.45);};
+    const hx=U.x-LP.x,hy=U.y-LP.y,ha=Math.atan2(hy,hx),nA=Math.atan2(H.x,-H.y); // ha: down the handle; nA: anterior normal to it
+    // vascular strip: from the posterosuperior rim over the lateral process, down each side of the handle, branching outwards
+    for(const[sd,off,len]of[[-1,0.2,3.6],[1,0.18,2.9]]){const nx=Math.cos(nA)*sd,ny=Math.sin(nA)*sd,x0=LP.x+nx*off-0.25,y0=LP.y+ny*off+0.55;
+      grow(x0,y0,ha+0.05*sd,len,aom?0.022:0.012,aom?3:2,0.4);}
+    // twigs from the rim, converging towards the umbo and forking
+    const nr=aom?18:6;for(let k=0;k<nr;k++){const a0=(aom?0:1.6)+k/nr*Math.PI*2*(aom?1:0.75)+0.25*R(),dx=Math.cos(a0),dy=Math.sin(a0),L0=rayLen(dx,dy),x=U.x+dx*L0*0.975,y=U.y+dy*L0*0.975;
+      if(isFlac(x,y))continue;grow(x,y,a0+Math.PI+(R()-0.5)*0.3,(aom?1.2:0.55)+(aom?0.9:0.35)*R(),aom?0.018:0.009,aom?2:1,-0.6);}
   }
-  if(C==='high_jb'){ // the bulb domes up through a dehiscent floor into the posteroinferior hypotympanum
-    condMesh(blob([-1.2,-4.9,-2.95],1.45,[1.15,0.95,1.05],new THREE.MeshPhysicalMaterial({color:0x2c3a80,roughness:0.3,clearcoat:0.6,clearcoatRoughness:0.25})));}
-  if(C==='aberrant_ica'){ // enters through the hypotympanum, crosses the lower promontory, leaves anteriorly
-    const P=[[-2.4,-5.6,-4.3],[-1.1,-3.9,wallZ(-1.1,-3.9)+0.5],[0.9,-3.2,wallZ(0.9,-3.2)+0.5],[2.9,-2.9,wallZ(2.9,-2.9)+0.48],[4.6,-2.9,-4.8],[6.2,-3.1,-6.2]];
-    condMesh(tube(P,0.5,new THREE.MeshPhysicalMaterial({color:0xcf6f6c,roughness:0.35,clearcoat:0.5,clearcoatRoughness:0.3}),60));}
-  if(C!=='aom'){ // normal vascular strip: a few very faint, fine vessels from the posterosuperior rim down beside the handle, and short twigs at the edge (AOM draws its own, injected)
-    const vm=std(0xb85a56,{transparent:true,opacity:0.14,roughness:0.5,depthWrite:false}),on=(x,y)=>[x,y,condZ(x,y).z+0.03];objs.vascular_strip=[];
-    const add=(pts,r0)=>{let run=[];const flush=()=>{if(run.length>3){const m=prof(run,(s,L)=>r0*(1-0.65*s/L),vm,Math.max(16,run.length*3),6);m.userData.id='vascular_strip';m.renderOrder=1;condPick.push(m);objs.vascular_strip.push(m);patho.add(m);}run=[];};
-      for(const p of pts){if(holeSD(p[0],p[1])>0.08)run.push(on(p[0],p[1]));else flush();}flush();};
-    const along=(sd,o0,f1,w,seed)=>{const nx=-H.y*sd,ny=H.x*sd,pts=[[LP.x-0.55-0.25*sd,LP.y+0.75],[LP.x-0.15*sd-0.15,LP.y+0.35]];
-      for(let t=0;t<=18;t++){const f=t/18*f1,o=o0+w*Math.sin(f*9+seed)+0.025*Math.sin(f*23+2*seed);pts.push([LP.x+(U.x-LP.x)*f+nx*o,LP.y+(U.y-LP.y)*f+ny*o]);}return pts;};
-    add(along(-1,0.22,0.85,0.03,1),0.011);add(along(1,0.2,0.7,0.035,4),0.009);
-    // a couple of side branches leaving the handle vessels
-    for(const[sd,f0,len,ang]of[[-1,0.3,0.7,0.5],[1,0.45,0.55,-0.4],[-1,0.6,0.5,0.7]]){const nx=-H.y*sd,ny=H.x*sd,bx=LP.x+(U.x-LP.x)*f0+nx*0.2,by=LP.y+(U.y-LP.y)*f0+ny*0.2,pts=[];
-      for(let t=0;t<=8;t++){const q=t/8*len,dx=nx*Math.cos(ang)+H.x*-Math.sin(ang)*sd,dy=ny*Math.cos(ang)+H.y*-Math.sin(ang)*sd;pts.push([bx+dx*q+0.03*Math.sin(t*1.7),by+dy*q+0.03*Math.cos(t*1.3)]);}add(pts,0.007);}
-    // short twigs entering from the annulus
-    for(let k=0;k<5;k++){const a0=2.1+k*0.95+0.25*rnd(k+5),L=0.08+0.07*rnd(k+9),pts=[];for(let t=0;t<=8;t++){const sR=0.955-L*t/8,a=a0+0.03*Math.sin(t*1.3+k),dx=Math.cos(a),dy=Math.sin(a),x=U.x+dx*rayLen(dx,dy)*sR,y=U.y+dy*rayLen(dx,dy)*sR;if(isFlac(x,y))break;pts.push([x,y]);}add(pts,0.007);}
-  }
-
   if(C==='grommet'){
     const g=new THREE.LatheGeometry([[0.26,-0.42],[0.8,-0.42],[0.8,-0.3],[0.4,-0.24],[0.4,0.22],[0.66,0.26],[0.66,0.36],[0.26,0.36],[0.26,-0.42]].map(([r,h])=>new THREE.Vector2(r,h)),40);
     const x=2.5,y=-1.1,e=0.02,n=V3(-(condZ(x+e,y).z-condZ(x-e,y).z)/(2*e),-(condZ(x,y+e).z-condZ(x,y-e).z)/(2*e),1).normalize();
