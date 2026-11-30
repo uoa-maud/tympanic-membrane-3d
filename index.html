@@ -243,7 +243,7 @@ hypotympanum:{g:G3,t:'Hypotympanum',b:['The part of the middle ear below the lev
 prussak:{g:G3,t:'Prussak’s space',b:['A small space between the pars flaccida laterally and the neck of the malleus medially, with the lateral process below. It is where attic retraction pockets and cholesteatoma usually begin.']},
 malleus:{g:G3,t:'Malleus',b:['The largest ossicle. Its head and neck sit in the attic and join the incus body at the incudomalleolar joint; its handle is fixed in the drum. Suspended by the superior and anterior malleal ligaments, with the tensor tympani tendon inserting on the neck and upper handle.']},
 incus:{g:G3,t:'Incus',b:['Its body sits in the attic with the malleus head; the short process points back towards the aditus, tethered by the posterior incudal ligament. The long process runs down behind and parallel to the malleus handle and ends in the lenticular process, which joins the stapes head.','Clinical: the long process has a fragile blood supply and is the part of the chain most often eroded by chronic otitis media and retraction.']},
-ligaments:{g:G3,t:'Ossicular ligaments',b:['The chain hangs from fine mucosa-covered ligaments: the superior malleal ligament to the tegmen, the anterior malleal ligament forward towards the petrotympanic fissure, and the posterior incudal ligament into the fossa incudis. Together with the two muscle tendons they set the chain’s axis of rotation.']},
+ligaments:{g:G3,t:'Ossicular ligaments',b:['The chain hangs from fine mucosa-covered ligaments (drawn matte pinkish tan here; the muscle tendons are glossy white): the superior malleal ligament to the tegmen, the anterior malleal ligament forward towards the petrotympanic fissure, and the posterior incudal ligament into the fossa incudis. Together with the two muscle tendons they set the chain’s axis of rotation.']},
 sup_mall_lig:{g:G3,t:'Superior malleal ligament',b:['Runs from the head of the malleus up to the roof of the attic (the tegmen tympani). It helps hang the chain in place but adds little to its axis of rotation.']},
 ant_mall_lig:{g:G3,t:'Anterior malleal ligament',b:['Runs from the anterior process and neck of the malleus forward to the anterior wall, at the petrotympanic fissure; some fibres continue through the fissure towards the sphenomandibular ligament. With the posterior incudal ligament it forms the main axis about which the chain rocks.','Clinical: ossification of this ligament, or bony fixation of the malleus head in the anterior attic, fixes the malleus — a conductive loss behind a normal-looking drum.']},
 post_inc_lig:{g:G3,t:'Posterior incudal ligament',b:['Anchors the tip of the short process of the incus in the fossa incudis, on the posterior wall at the entrance to the aditus. It forms the back end of the chain’s axis of rotation.','Clinical: the short process in the fossa incudis is a key landmark for the facial nerve in mastoid surgery.']},
@@ -253,7 +253,7 @@ oval_window:{g:G3,t:'Oval window',b:['Opens into the vestibule and is closed by 
 round_window:{g:G3,t:'Round window',b:['In a niche posteroinferior to the promontory, closed by the round window membrane (secondary tympanic membrane). It lets cochlear fluid move as the stapes pushes in and out. The overhang of the niche usually hides the membrane itself.']},
 promontory:{g:G3,t:'Promontory',b:['The bulge on the medial wall formed by the basal turn of the cochlea, covered by the tympanic plexus (Jacobson’s nerve) — the fine vessels and nerve twigs on its surface.','Clinical: its pink can show through a thin drum behind the umbo; a red flush on it in active otosclerosis is Schwartze’s sign.']},
 facial_nerve:{g:G3,t:'Facial nerve',b:['It reaches the middle ear at the geniculate ganglion (the swelling at its front end), which lies just above and in front of the cochleariform process — close to the tensor tympani, but not connected to it. Its tympanic segment runs back in a bony canal along the medial wall just above the oval window, then turns down behind the middle ear as the mastoid segment, giving off the stapedius nerve and chorda tympani.','Clinical: the bone over the tympanic segment is often thin or dehiscent — a surgical hazard.']},
-chorda_tympani:{g:G3,t:'Chorda tympani',b:['A branch of the facial nerve carrying taste from the front two-thirds of the tongue (and secretomotor fibres to the submandibular and sublingual glands). It enters from the posterior wall, crosses the upper middle ear between the malleus handle and the long process of the incus, and leaves anteriorly through the petrotympanic fissure.','Clinical: sometimes visible through the posterosuperior drum; at risk in middle-ear surgery, causing altered taste.']},
+chorda_tympani:{g:G3,t:'Chorda tympani',b:['A branch of the facial nerve carrying taste from the front two-thirds of the tongue (and secretomotor fibres to the submandibular and sublingual glands). It leaves the descending (mastoid) segment of the facial nerve a few millimetres above the stylomastoid foramen and climbs in its own small canal in the posterior wall (drawn fainter here). It enters the middle ear beside the annulus, crosses the upper middle ear between the malleus handle and the long process of the incus, and leaves anteriorly through the petrotympanic fissure.','Clinical: sometimes visible through the posterosuperior drum; at risk in middle-ear surgery, causing altered taste.']},
 tensor_tympani:{g:G3,t:'Tensor tympani',b:['A muscle in a bony canal above the Eustachian tube. Its tendon turns laterally around the cochleariform process to insert on the neck and upper handle of the malleus. Supplied by the mandibular nerve (V3).','In humans it isn’t thought to contribute much to the clinically measured acoustic reflex, which is mainly stapedial.']},
 stapedius:{g:G3,t:'Stapedius',b:['The smallest skeletal muscle in the body. Its belly lies in a bony canal in the posterior wall, beside the descending facial nerve; its tendon emerges from the tip of the pyramidal eminence and inserts on the neck of the stapes. Supplied by the facial nerve.','Clinical: its contraction is the acoustic reflex measured in immittance testing — absent with facial nerve lesions above the stapedius branch, stapes fixation, or a significant conductive loss in the probe ear.']},
 eustachian:{g:G3,t:'Eustachian tube',b:['Runs from the anterior wall of the middle ear (the protympanum) to the nasopharynx: about 35 mm in adults. The third nearest the middle ear is bony; the two-thirds nearest the nasopharynx are cartilaginous. It opens on swallowing and yawning to equalise pressure and drain the middle ear.','Clinical: in young children it is shorter, more horizontal and floppier — part of why otitis media with effusion is so common.']},
@@ -450,6 +450,24 @@ const MPIV={y:5.7,z:-2.1},MROT={ret_general:0.2,ome:0.08}; // how far the malleu
 const mallDz=y=>-Math.tan(MROT[state.cond]||0)*(MPIV.y-y);
 // along the handle the drum moves exactly with it, from the lateral process down to the umbo, blending into the rest of the drum
 function handleFollow(x,y,z){if(!MROT[state.cond])return z;const w=ss(0.75,0.35,segDist(x,y,U.x,U.y,LP.x,LP.y));return w?z*(1-w)+(surfZ(x,y)+mallDz(y))*w:z;}
+// middle-ear structures a retracting drum drapes over: capsules [A, B, rA, rB] in the drum frame (copied from the ossicle and nerve geometry below)
+const CHORDA=[[-4.8,2.6,-1.5],[-3.2,3.1,-1.4],[-1.75,3.4,-1.5],[0.4,3.55,-1.5],[2.4,3.75,-1.45],[4.4,3.9,-1.6]];
+const DRAPE=(()=>{const c=[],seg=(P,r0,r1=r0)=>{for(let i=0;i<P.length-1;i++)c.push([P[i],P[i+1],r0+(r1-r0)*i/(P.length-1),r0+(r1-r0)*(i+1)/(P.length-1)]);};
+  seg(HP,0.3,0.2);                                                                                                 // handle
+  seg([[LP.x,LP.y-0.15,HP[0][2]+0.05],[LP.x,LP.y+0.15,HP[0][2]+0.05]],0.42);                                         // lateral process
+  seg([[HP[0][0],HP[0][1],HP[0][2]],[0.42,3.45,-0.6],[0.38,3.9,-1.0],[0.3,4.6,-1.6],[0.27,5.3,-1.95]],0.3,0.44); // malleus neck
+  seg([[0.25,4.9,-2.1],[0.25,6.4,-2.1]],1.0);                                                                      // malleus head
+  seg([[-1.2,4.9,-2.75],[-1.2,6.3,-2.75]],0.9);                                                                    // incus body
+  seg([[-1.3,5.0,-2.6],[-1.5,3.6,-2.3],[-1.7,2.3,-2.0],[-1.76,1.78,-1.93]],0.34,0.2);                              // incus long process
+  seg([[-1.76,1.78,-1.93],[-1.8,1.45,-2.36],[-1.83,1.455,-2.86]],0.2,0.24);                                        // lenticular process, stapes head
+  seg([[-3.0,1.65,-3.4],[-2.5,1.55,-3.0],[-1.95,1.47,-2.73]],0.09);                                                // stapedius tendon
+  seg(CHORDA,0.11);                                                                                                // chorda tympani
+  return c;})();
+// the most lateral surface of those structures under (x,y), widened by a skirt so the drum slopes off them like a sheet over a rail
+function drapeZ(x,y){let top=-1e9;for(const[A,B,ra,rb]of DRAPE){const vx=B[0]-A[0],vy=B[1]-A[1],L2=vx*vx+vy*vy;let t=L2?((x-A[0])*vx+(y-A[1])*vy)/L2:0;t=Math.max(0,Math.min(1,t));
+  const d=Math.hypot(x-A[0]-t*vx,y-A[1]-t*vy),r=ra+(rb-ra)*t+0.04,R=r+0.45;if(d<R){const h=A[2]+(B[2]-A[2])*t+r*Math.sqrt(1-(d/R)**2);if(h>top)top=h;}}return top;}
+// a retracted drum cannot pass through those structures: it rests on them (but never sits lateral to its normal position)
+const drape=(z,z0,x,y)=>Math.min(z0,Math.max(z,drapeZ(x,y)));
 function condZ(x,y){
   const z0=surfZ(x,y),s=sOf(x,y),g=state.grade;let w=0,z=z0;
   if(state.cond==='aom'){const dh=segDist(x,y,U.x,U.y,LP.x,LP.y);z=z0+1.5*Math.sin(Math.PI*Math.min(1,s))**0.7*ss(0.1,1.2,dh)*ss(1,0.92,s);if(isFlac(x,y))z+=0.35*Math.min(1,(y-foldY(x))/0.3)*ss(1,0.9,s);}
@@ -458,8 +476,8 @@ function condZ(x,y){
   else if(state.cond==='ret_general'){w=1-s*s;z=z0-1.0*w*ss(1.0,0.9,s)+1.3*foldRidge(x,y);} // the folds stand out as the drum tents over the lateral process
   else if(state.cond==='ret_ps'){const sc=g===4?1.25:1,q=((x+1.7)/(2.1*sc))**2+((y-1.6)/(1.9*sc))**2;
     if(q<1&&!isFlac(x,y)){w=(Math.cos(Math.PI*Math.sqrt(q))*0.5+0.5)*ss(0.12,0.75,segDist(x,y,U.x,U.y,LP.x,LP.y))*ss(0.99,0.85,s);
-      const d=[0.6,1.7,4,5][g-1];z=Math.max(z0-d*w,Math.min(z0,wallZ(x,y)+(g===4?0.06:0.22)));}}
-  else if(state.cond==='ret_attic'){if(isFlac(x,y)){w=Math.min(1,(y-foldY(x))/0.3)*Math.min(1,Math.max(0,(0.995-s)/0.08));z=z0-[0.5,1.3,2.2,3.0][g-1]*w;}}
+      const d=[0.6,1.7,4,5][g-1];z=drape(Math.max(z0-d*w,Math.min(z0,wallZ(x,y)+(g===4?0.06:0.22))),z0,x,y);}}
+  else if(state.cond==='ret_attic'){if(isFlac(x,y)){w=ss(0,0.75,y-foldY(x))*Math.min(1,Math.max(0,(0.995-s)/0.08))*ss(SP.x,SP.x+0.45,x)*ss(SA.x,SA.x-0.45,x);z=drape(z0-[0.5,1.3,2.2,3.0][g-1]*w,z0,x,y);}}
   return{z:handleFollow(x,y,z),w};
 }
 
@@ -640,7 +658,11 @@ const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar
   ossGroup.add(part(tag(taper([[-1.84,1.46,-2.75],[-2.65,1.5,-3.5],[-3.08,1.5,fpz]],0.12,0.09,sm,20),'stapes'),'posterior_crus'));
   const fpg=new THREE.CylinderGeometry(1,1,0.16,40);fpg.rotateX(Math.PI/2);fpg.scale(1.3,0.58,1);
   const fp=part(tag(new THREE.Mesh(fpg,sm),'stapes'),'footplate');fp.position.set(-1.9,1.5,fpz);ossGroup.add(fp);
-  ossGroup.add(tag(tube([[-4.8,2.6,-1.5],[-3.2,3.1,-1.4],[-1.75,3.4,-1.5],[0.4,3.55,-1.5],[2.4,3.75,-1.45],[4.4,3.9,-1.6]],0.11,std(0xf2d45c,{roughness:0.4}),60),'chorda_tympani'));
+  const ctm=std(0xf2d45c,{roughness:0.4});
+  ossGroup.add(tag(tube(CHORDA,0.11,ctm,60),'chorda_tympani'));
+  // origin: it leaves the descending (mastoid) facial nerve below the pyramidal eminence and climbs in its own canaliculus in the posterior wall,
+  // entering the middle ear beside the annulus (drawn fainter, as it runs in bone)
+  ossGroup.add(tag(prof([[-4.56,-2.9,-3.4],[-4.75,-1.6,-2.8],[-4.95,0.4,-2.0],[-4.95,1.8,-1.6],CHORDA[0]],(s,L)=>0.12-0.03*ss(0,0.6,s),std(0xf2d45c,{roughness:0.4,transparent:true,opacity:0.6}),60,12),'chorda_tympani'));
   const cz=wallZ(1.4,2.55);
   // tensor tympani: the tendon leaves the muscle, turns about 90° round the cochleariform process and fans out on the malleus;
   // the muscle swells gradually from the tendon, so there is no visible seam
@@ -706,7 +728,7 @@ const boneOut=holeify(new THREE.MeshStandardMaterial({color:0xcfc2a6,roughness:0
 const cavIn=tag(new THREE.Mesh(cavGeo,mucMat),'cavity'),cavOut=tag(new THREE.Mesh(cavGeo,boneOut),'cavity');cavIn.userData.cav=cavOut.userData.cav=true;wallsGroup.add(cavIn,cavOut);
 { // ossicular ligaments: rooted inside the ossicle, slim in the middle, fanning out where they blend into bone at each end
   const hit=new THREE.Mesh(cavGeo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})),rc=new THREE.Raycaster();
-  const ligMat=new THREE.MeshPhysicalMaterial({color:0xf4e2da,map:tendonTex.map,bumpMap:tendonTex.bump,bumpScale:0.2,roughness:0.35,clearcoat:0.5,clearcoatRoughness:0.25});
+  const ligMat=new THREE.MeshStandardMaterial({color:0xcf9d92,bumpMap:tendonTex.bump,bumpScale:0.35,roughness:0.75}); // matte and mucosa-covered: pinkish tan, unlike the glossy white tendons
   const lig=(id,parent,from,via,dir,r)=>{const d=V3(...dir).normalize();rc.set(V3(...via),d);const h=rc.intersectObject(hit,false)[0];if(!h)return;
     const e=h.point.clone().addScaledVector(d,0.05),m=V3(...via).lerp(e,0.5);
     const mesh=tag(prof([from,via,[m.x,m.y,m.z],[e.x,e.y,e.z]],(s,L)=>r*(1+0.3*ss(L-0.5,L,s)),ligMat.clone(),40,14),id);(objs.ligaments=objs.ligaments||[]).push(mesh);parent.add(mesh);};
