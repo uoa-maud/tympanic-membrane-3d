@@ -871,14 +871,15 @@ const fluidMesh=new THREE.Mesh(fluidGeo,fluidMat);fluidMesh.renderOrder=-1;walls
 const wp=new THREE.Vector3(),fluidLevel=()=>tmGroup.localToWorld(wp.set(0,-0.6,-1)).y;
 function levelY(x,dz){let lo=-B-1,hi=B+1;const L=fluidLevel();for(let i=0;i<30;i++){const m=(lo+hi)/2;(tmGroup.localToWorld(wp.set(x,m,condZ(x,m).z+dz)).y<L?(lo=m):(hi=m));}return(lo+hi)/2;}
 function condMesh(m,p){m.userData.id='cond';condPick.push(m);(p||patho).add(m);return m;}
-function buildFluid(){ // middle-ear fluid: the cavity shrunk a little and kept just medial to the drum
+function buildFluid(){ // middle-ear fluid: the cavity shrunk a little and kept behind the drum's deepest point nearby (so it never crosses it between mesh points)
   const on=state.cond==='aom'||state.cond==='ome';fluidMesh.visible=on;if(!on)return;
   const p=cavGeo.attributes.position,q=fluidGeo.attributes.position;
   for(let k=0;k<p.count;k++){let x=CC.x+(p.getX(k)-CC.x)*0.96,y=CC.y+(p.getY(k)-CC.y)*0.96,z=CC.z+(p.getZ(k)-CC.z)*0.96;
-    if((x/A)**2+(y/B)**2<1.1){const dz=condZ(x,y).z-0.15;if(z>dz)z=dz;}q.setXYZ(k,x,y,z);}
+    if((x/A)**2+(y/B)**2<1.1){let m=condZ(x,y).z;for(const[ox,oy]of[[0.3,0],[-0.3,0],[0,0.3],[0,-0.3],[0.21,0.21],[-0.21,0.21],[0.21,-0.21],[-0.21,-0.21]])m=Math.min(m,condZ(x+ox,y+oy).z);const dz=m-0.2;if(z>dz)z=dz;}q.setXYZ(k,x,y,z);}
   q.needsUpdate=true;fluidGeo.computeVertexNormals();
-  if(state.cond==='aom'){fluidMat.color.setHex(0xe6c98c);fluidMat.opacity=0.85;fluidPlane.constant=1e4;}
-  else{fluidMat.color.setHex(0xc2c8c8);fluidMat.opacity=0.5;fluidPlane.constant=fluidLevel();}
+  // pus in AOM is opaque enough to hide what is behind it, so it writes depth (otherwise see-through parts behind it, like the incudostapedial joint capsule, draw over it)
+  if(state.cond==='aom'){fluidMat.color.setHex(0xe6c98c);fluidMat.opacity=0.85;fluidMat.depthWrite=true;fluidPlane.constant=1e4;}
+  else{fluidMat.color.setHex(0xc2c8c8);fluidMat.opacity=0.5;fluidMat.depthWrite=false;fluidPlane.constant=fluidLevel();}
 }
 const kerMat=std(0xf6f1e4,{roughness:0.8});
 let holePct=0;
