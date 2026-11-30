@@ -681,13 +681,13 @@ const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar
   ossGroup.add(tag(tube(CHORDA,0.11,ctm,60),'chorda_tympani'));
   // origin: it leaves the descending (mastoid) facial nerve below the pyramidal eminence and climbs in its own canaliculus in the posterior wall,
   // entering the middle ear beside the annulus (drawn fainter, as it runs in bone)
-  ossGroup.add(tag(prof([[-4.56,-2.9,-3.4],[-4.75,-1.6,-2.8],[-4.95,0.4,-2.0],[-4.95,1.8,-1.6],CHORDA[0]],(s,L)=>0.12-0.03*ss(0,0.6,s),std(0xf2d45c,{roughness:0.4,transparent:true,opacity:0.6}),60,12),'chorda_tympani'));
+  ossGroup.add(tag(prof([[-5.95,-2.9,-3.35],[-5.85,-1.6,-2.8],[-5.8,0.4,-2.1],[-5.7,1.8,-1.65],[-5.35,2.4,-1.5],CHORDA[0]],(s,L)=>0.12-0.03*ss(0,0.6,s),std(0xf2d45c,{roughness:0.4,transparent:true,opacity:0.6}),60,12),'chorda_tympani'));
   const cz=wallZ(1.4,2.55);
   // tensor tympani: the tendon leaves the muscle, turns about 90° round the cochleariform process and fans out on the malleus;
   // the muscle swells gradually from the tendon, so there is no visible seam
   const J=[1.4,2.58,cz+0.26];
   const ttT=prof([[1.75,2.65,cz+0.16],J,[0.9,3.0,-1.7],[0.42,3.4,-0.78]],(s,L)=>0.115+0.07*ss(L-0.45,L,s),tendonMat(),40,14);
-  const ttM=prof([J,[2.1,2.75,cz+0.06],[4,3.2,-4.4],[6.5,3.4,-5.0]],(s,L)=>(0.125+0.2*ss(0.1,1.5,s)+0.23*ss(1.5,L-0.7,s))*capOut(s,L,0.55),muscleMat(),80);
+  const ttM=prof([J,[2.1,2.75,cz-0.12],[4,2.85,-4.75],[6.5,2.35,-5.1],[9,1.35,-6.0]],(s,L)=>(0.125+0.2*ss(0.1,1.5,s)+0.2*ss(1.5,L-1.5,s))*capOut(s,L,0.55),muscleMat(),100); // in its semicanal, just above the bony Eustachian tube and running with it
   mInner.add(part(tag(ttT,'tensor_tympani'),'tt_tendon'));ossGroup.add(tag(ttM,'tensor_tympani'));
   { // cochleariform process: a small bony pulley on the inside of the tendon's turn, rooted in the medial wall
     const dm=curve([J,[2.1,2.75,cz+0.06],[4,3.2,-4.4],[6.5,3.4,-5.0]]).getTangentAt(0),dt=curve([J,[0.9,3.0,-1.7],[0.42,3.35,-0.72]]).getTangentAt(0);
@@ -699,11 +699,11 @@ const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar
   // pyramidal eminence: a hollow bony cone rising out of the wall, its base buried in the bone, the tendon emerging from its rounded apex
   // pyramidal eminence: a small hollow cone of bone at the posteromedial corner, just behind the oval window and in front of (medial to) the
   // descending facial nerve, pointing forwards; its tip is at the level of the stapes neck
-  ossGroup.add(part(tag(prof([[-4.7,1.6,-4.6],[-4.1,1.58,-3.75],[-3.35,1.56,-3.0]],(s,L)=>Math.max(0.12,(0.18+0.5*(1-s/L)**1.5)*capOut(s,L,0.18))*capIn(s,0.5),bone(0xd9cbb0),40),'stapedius'),'pyramidal'));
+  ossGroup.add(part(tag(prof([[-5.45,1.52,-4.3],[-4.6,1.56,-3.5],[-3.35,1.56,-3.0]],(s,L)=>Math.max(0.12,(0.16+0.42*(1-s/L)**1.5)*capOut(s,L,0.18))*capIn(s,0.5),bone(0xd9cbb0),40),'stapedius'),'pyramidal'));
   // stapedius tendon: leaves the tip of the eminence and runs forwards, almost horizontally and parallel to the medial wall, to the back of the stapes neck
-  ossGroup.add(part(tag(prof([[-3.6,1.57,-3.2],[-3.35,1.56,-3.0],[-2.6,1.5,-2.9],[-2.03,1.47,-2.85]],(s,L)=>0.085+0.045*ss(L-0.25,L,s),tendonMat(),40,14),'stapedius'),'stapedius_tendon'));
+  ossGroup.add(part(tag(prof([[-3.75,1.57,-3.15],[-3.35,1.56,-3.0],[-2.6,1.5,-2.9],[-2.03,1.47,-2.85]],(s,L)=>0.085+0.045*ss(L-0.25,L,s),tendonMat(),40,14),'stapedius'),'stapedius_tendon'));
   // stapedius muscle belly: in its own canal behind the wall, beside (anteromedial to) the descending facial nerve, narrowing into the tendon inside the eminence
-  ossGroup.add(tag(prof([[-3.6,1.57,-3.2],[-4.35,1.55,-4.25],[-4.3,0.4,-4.55],[-4.2,-1.0,-4.6],[-4.15,-2.6,-4.55]],(s,L)=>(0.095+0.15*ss(0.2,1.3,s)+0.13*ss(1.3,L-0.6,s))*capOut(s,L,0.4),muscleMat(),80),'stapedius'));
+  ossGroup.add(tag(prof([[-3.75,1.57,-3.15],[-4.75,1.55,-3.65],[-5.6,1.15,-4.4],[-5.75,0,-4.6],[-5.7,-2.4,-4.6]],(s,L)=>(0.09+0.12*ss(0.2,1.3,s)+0.08*ss(1.3,L-0.6,s))*capOut(s,L,0.4),muscleMat(),80),'stapedius'));
 }
 ossGroup.children.concat(mInner.children).forEach(m=>{m.castShadow=false;});
 
@@ -782,7 +782,7 @@ function paintCav(){const a=cavGeo.attributes.color.array,hi=hiOf(CAV_IDS);
   const fz=(x,y)=>wallZ(x,y)+0.3;
   // facial nerve: labyrinthine segment → geniculate ganglion (above and in front of the cochleariform process, clear of the tensor tympani) → tympanic segment over the oval window → mastoid segment
   const fnm=std(0xf0cf52,{transparent:true,opacity:0.85,roughness:0.35});
-  wallsGroup.add(tag(tube([[2.6,4.2,-5.7],[2.3,3.85,-4.4],[1.2,3.2,fz(1.2,3.2)],[-1,2.8,fz(-1,2.8)],[-3.3,2.7,fz(-3.3,2.7)],[-4.2,1.8,-3.7],[-4.5,-1,-3.5],[-4.6,-4.5,-3.3]],0.32,fnm,80),'facial_nerve'));
+  wallsGroup.add(tag(tube([[2.6,4.2,-5.7],[2.3,3.85,-4.4],[1.2,3.2,fz(1.2,3.2)],[-1,2.8,fz(-1,2.8)],[-3.3,2.7,fz(-3.3,2.7)],[-4.7,2.55,-4.05],[-5.75,2.3,-3.8],[-5.95,0.8,-3.6],[-6.0,-1,-3.5],[-6.0,-4.5,-3.3]],0.32,fnm,100),'facial_nerve')); // second genu above and behind the pyramidal eminence, then down in the posterior wall
   wallsGroup.add(tag(blob([2.3,3.85,-4.4],0.45,[1.1,0.9,1],fnm),'facial_nerve'));
   wallsGroup.add(tag(taper([[6.0,1.2,-3.0],[9,-0.4,-5.4],[12,-2.4,-8.4],[14.5,-3.8,-11.4]],1.15,0.75,new THREE.MeshPhysicalMaterial({color:0xc07b74,roughness:0.45,clearcoat:0.4,transparent:true,opacity:0.85,side:THREE.DoubleSide}),40),'eustachian'));
 }
@@ -929,8 +929,8 @@ const LABELS=[
   {id:'incus',l:'Incus',f:'tm',p:V3(-2.6,6.6,-2.9),v:'am',g:'oss',lg:'oss'},
   {id:'stapes',l:'Stapes',f:'tm',p:V3(-1.9,1.5,-3.8),v:'am',g:'oss',lg:'oss'},
   {id:'chorda_tympani',l:'Chorda tympani',f:'tm',p:V3(-4.7,2.6,-1.5),v:'am',g:'oss',lg:'nerve'},
-  {id:'tensor_tympani',l:'Tensor tympani',f:'tm',p:V3(3.5,3.1,-4.1),v:'am',g:'oss',lg:'oss'},
-  {id:'stapedius',l:'Stapedius',f:'tm',p:V3(-4.25,0.2,-4.55),v:'m',g:'oss',lg:'oss'},
+  {id:'tensor_tympani',l:'Tensor tympani',f:'tm',p:V3(4.2,2.85,-4.3),v:'am',g:'oss',lg:'oss'},
+  {id:'stapedius',l:'Stapedius',f:'tm',p:V3(-5.75,0.2,-4.6),v:'m',g:'oss',lg:'oss'},
   {id:'sup_mall_lig',l:'Superior malleal ligament',f:'mal',p:V3(0.35,7.6,-2.3),v:'am',g:'oss',cls:'sub',lg:'oss'},
   {id:'ant_mall_lig',l:'Anterior malleal ligament',f:'mal',p:V3(3.6,4.25,-1.4),v:'am',g:'oss',cls:'sub',lg:'oss'},
   {id:'post_inc_lig',l:'Posterior incudal ligament',f:'tm',p:V3(-4.85,5.6,-3.0),v:'am',g:'oss',cls:'sub',lg:'oss'},
@@ -956,10 +956,10 @@ const LABELS=[
   {id:'tt_tendon',l:'Tensor tympani tendon',f:'mal',p:V3(0.9,3.0,-1.7),v:'am',g:'oss',cls:'sub',lg:'oss'},
   {id:'cochleariform',l:'Cochleariform process',f:'tm',p:V3(1.4,2.3,-3.9),v:'am',g:'oss',cls:'sub',lg:'me'},
   {id:'stapedius_tendon',l:'Stapedius tendon',f:'tm',p:V3(-2.6,1.5,-2.9),v:'am',g:'oss',cls:'sub',lg:'oss'},
-  {id:'pyramidal',l:'Pyramidal eminence',f:'tm',p:V3(-3.9,1.6,-3.5),v:'am',g:'oss',cls:'sub',lg:'me'},
+  {id:'pyramidal',l:'Pyramidal eminence',f:'tm',p:V3(-4.3,1.62,-3.3),v:'am',g:'oss',cls:'sub',lg:'me'},
   {id:'promontory',l:'Promontory',f:'tm',p:V3(0.1,-0.7,wallZ(0.1,-0.7)+0.1),v:'a',g:'walls',lg:'me'},
   {id:'hypotympanum',l:'Jugular dome',f:'tm',p:V3(-1,-5.2,-2.8),v:'a',g:'walls',lg:'me'},
-  {id:'facial_nerve',l:'Facial nerve',f:'tm',p:V3(-4.4,-0.5,-3.3),v:'m',g:'walls',lg:'nerve'},
+  {id:'facial_nerve',l:'Facial nerve',f:'tm',p:V3(-6.0,-0.5,-3.5),v:'m',g:'walls',lg:'nerve'},
   {id:'eustachian',l:'Eustachian tube',f:'tm',p:V3(11,-1.6,-7.2),v:'a',g:'walls',lg:'me'},
   {id:'epitympanum',l:'Attic',f:'tm',p:V3(-3.4,7.0,-3.8),v:'a',g:'walls',lg:'me'},
   {id:'aditus',l:'Aditus',f:'tm',p:V3(-6.8,6.6,-2.8),v:'a',g:'walls',lg:'me'},
