@@ -218,7 +218,7 @@ const INFO={
 tm_overview:{g:G1,t:'Tympanic membrane',b:['Roughly 9–10 mm tall and 8–9 mm wide (area about 85 mm²). It sits at about 45–55° to the canal floor and is pulled medially into a shallow cone by the handle of the malleus, with the umbo at its deepest point.','Healthy drums are pearly grey and translucent. Use the otoscope view, switch on “Drum regions” to see how it is divided for describing findings, and try the conditions above.']},
 pars_tensa:{g:G1,t:'Pars tensa',b:['The large, taut lower portion — most of the drum’s area. Its middle fibrous layer holds organised collagen fibres (outer radial, inner circular) that keep it tense and conical so it vibrates efficiently. It is anchored at its edge by the fibrocartilaginous annulus.','Clinical: perforations are described by quadrant, and as central (a rim of drum remains) or marginal (reaching the annulus). Tympanosclerosis plaques form here; healed perforations often leave thin “dimeric” segments without a fibrous layer, which retract easily.']},
 pars_flaccida:{g:G1,t:'Pars flaccida (Shrapnell’s membrane)',b:['Small, roughly triangular area above the anterior and posterior malleolar folds. There is no annulus here — it attaches straight to bone at the notch of Rivinus — and its fibrous layer is thin and loosely arranged, so it is floppy and moves readily with pressure change. Prussak’s space lies just medial to it.','Clinical: with sustained negative middle-ear pressure it is the usual site of attic retraction pockets and primary acquired (attic) cholesteatoma. A drum check isn’t complete until you have looked above the lateral process.']},
-malleolar_folds:{g:G1,t:'Malleolar folds',b:['The anterior and posterior malleolar folds run from the lateral process of the malleus to the anterior and posterior tympanic spines at either end of the notch of Rivinus. They are the boundary between pars tensa (below) and pars flaccida (above).','On the medial side, mucosal folds here form the anterior and posterior pouches (of von Tröltsch) and help bound Prussak’s space.']},
+malleolar_folds:{g:G1,t:'Malleolar folds',b:['Two fine, pale ridges in the drum itself, where it is drawn taut from the lateral process of the malleus (which tents it outwards) to the anterior and posterior tympanic spines at either end of the notch of Rivinus. They run up and outwards in a shallow V from the lateral process, the posterior fold usually longer and more obvious, and mark the boundary between pars tensa (below) and pars flaccida (above).','Clinical: subtle in a normal drum. With retraction the drum tents more tightly over the lateral process, so the folds sharpen and stand out along with it.','On the medial side, mucosal folds here form the anterior and posterior pouches (of von Tröltsch) and help bound Prussak’s space.']},
 lateral_process:{g:G1,t:'Lateral (short) process of malleus',b:['A small knob bulging laterally at the top of the handle — usually the most prominent, chalk-white landmark and the first thing to find when orienting yourself. It sits where the pars tensa meets the pars flaccida.','Clinical: it looks more prominent when the drum is retracted, as the handle is pulled medially and appears foreshortened.']},
 manubrium:{g:G1,t:'Handle of malleus (manubrium)',b:['Embedded in the fibrous layer of the drum, running from the lateral process down to the umbo. It angles downward and backward, so its lower end points posteriorly — a quick way to tell left from right.','Clinical: retraction tilts it more horizontally and makes it look shorter. Redness along the handle and around the periphery is a common early sign of acute otitis media.']},
 umbo:{g:G1,t:'Umbo',b:['The tip of the malleus handle and the deepest point of the drum’s cone, roughly 2 mm medial to the plane of the annulus. It sits close to the centre of the pars tensa and is the apex of the light reflex.','It is the reference point for dividing the pars tensa into quadrants: one line along the handle, one at right angles to it through the umbo.']},
@@ -391,11 +391,18 @@ function segDist(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay;let t=((px-ax)*vx+(p
 function foldY(x){if(x<LP.x)return SP.y+(LP.y-SP.y)*(x-SP.x)/(LP.x-SP.x);return LP.y+(SA.y-LP.y)*(x-LP.x)/(SA.x-LP.x);}
 function isFlac(x,y){return x>SP.x&&x<SA.x&&y>foldY(x);}
 function sOf(x,y){const dx=x-U.x,dy=y-U.y,d=Math.hypot(dx,dy);if(d<1e-6)return 0;return Math.min(1,d/rayLen(dx/d,dy/d));}
+// malleolar folds: a ridge in the drum itself where it is drawn taut from the lateral process (the tent pole) to each tympanic spine;
+// the posterior fold is the longer and more marked of the two, and both fade out at the spines
+function foldRidge(x,y){if(x<=SP.x||x>=SA.x)return 0;const post=x<LP.x,t=(x-LP.x)/((post?SP.x:SA.x)-LP.x),d=y-foldY(x);
+  return(post?0.11:0.075)*ss(1,0.72,t)*Math.exp(-d*d/0.03);}
 function surfZ(x,y){
   const s=sOf(x,y);let z=-D*(1-s)+0.45*Math.sin(Math.PI*s);
   const dl=Math.hypot(x-LP.x,y-LP.y);z+=0.5*Math.exp(-dl*dl/0.22);
   const dh=segDist(x,y,U.x,U.y,LP.x,LP.y);z+=0.16*Math.exp(-dh*dh/0.05);
-  if(isFlac(x,y)){const w=Math.min(1,(y-foldY(x))/0.35);z=z*(1-w)+0.05*w;}
+  { // umbo: the drum is attached across the spatulate tip of the handle, so the cone's apex is a small rounded area, not a point
+    const du=Math.hypot(x-U.x,y-U.y),cap=-D+0.22-0.6*du*du,k=0.06;z=0.5*(z+cap+Math.sqrt((z-cap)**2+k*k));}
+  if(isFlac(x,y)){const w=Math.min(1,(y-foldY(x))/0.35);z=z*(1-w)+(0.05+0.42*Math.exp(-dl*dl/0.12))*w;} // the drum still bulges over the lateral process at the top
+  z+=foldRidge(x,y);
   return z;
 }
 function wallZ(x,y){
@@ -436,29 +443,27 @@ function plaque(x,y){ // tympanosclerosis: irregular chalk islands in a broken h
 // fitZ: depth at which an ellipsoid (radii rx, ry, rz) centred under (x,y) stays m mm under the drum everywhere
 const fitZ=(x,y,rx,ry,rz,m=0.04)=>{let zc=Infinity;for(let i=0;i<=10;i++)for(let j=0;j<24;j++){const ph=i/10*Math.PI/2,th=j/24*Math.PI*2,u=Math.sin(ph)*Math.cos(th),v=Math.sin(ph)*Math.sin(th);zc=Math.min(zc,surfZ(x+rx*u,y+ry*v)-m-rz*Math.cos(ph));}return zc;};
 const hr=t=>0.28-0.1*t,HP=[];for(let k=0;k<=12;k++){const t=k/12,x=LP.x+(U.x-LP.x)*t,y=LP.y+(U.y-LP.y)*t,r=hr(t);HP.push([x,y,fitZ(x,y,r,r,r)]);}
-const MPIV={y:5.7,z:-2.1},MROT={ret_general:0.2,ome:0.08}; // the malleus swings medially about its axis (near the head) with negative pressure
+const MPIV={y:5.7,z:-2.1},MROT={ret_general:0.2,ome:0.08}; // how far the malleus tilts medially (radians) with negative pressure
 // where the swung handle would reach the drum, lift the drum over it: the handle is attached within the drum, which drapes over it as a ridge
-let MHP=null,MHA=null; // the handle centre line after the swing, cached per angle
-function handleLift(x,y,z){const a=MROT[state.cond];if(!a)return z;
-  if(MHA!==a){const c=Math.cos(a),sn=Math.sin(a);MHA=a;MHP=[[0.42,3.45,-0.6,0.32],...HP.map(([px,py,pz],k)=>[px,py,pz,k?hr(k/12):0.34])].map(([px,py,pz,r])=>{const dy=py-MPIV.y,dz=pz-MPIV.z;return[px,MPIV.y+dy*c-dz*sn,MPIV.z+dy*sn+dz*c,r];});} // neck start + handle
-  let bd=1e9,bz=0,br=0;
-  for(let k=0;k<MHP.length-1;k++){const P=MHP[k],Q=MHP[k+1],vx=Q[0]-P[0],vy=Q[1]-P[1];let t=((x-P[0])*vx+(y-P[1])*vy)/(vx*vx+vy*vy);t=Math.max(0,Math.min(1,t));
-    const d=Math.hypot(x-P[0]-t*vx,y-P[1]-t*vy);if(d<bd){bd=d;bz=P[2]+(Q[2]-P[2])*t;br=P[3]+(Q[3]-P[3])*t;}}
-  const R=br+0.3;if(bd>=R)return z;return Math.max(z,bz+(br+0.1)*Math.sqrt(1-(bd/R)**2));}
+// with negative pressure the malleus tilts medially about its head: each point moves medially in proportion to how far below the head it is
+// (a shear, so the handle does not slide up or down relative to the drum it is attached to)
+const mallDz=y=>-Math.tan(MROT[state.cond]||0)*(MPIV.y-y);
+// along the handle the drum moves exactly with it, from the lateral process down to the umbo, blending into the rest of the drum
+function handleFollow(x,y,z){if(!MROT[state.cond])return z;const w=ss(0.75,0.35,segDist(x,y,U.x,U.y,LP.x,LP.y));return w?z*(1-w)+(surfZ(x,y)+mallDz(y))*w:z;}
 function condZ(x,y){
   const z0=surfZ(x,y),s=sOf(x,y),g=state.grade;let w=0,z=z0;
   if(state.cond==='aom'){const dh=segDist(x,y,U.x,U.y,LP.x,LP.y);z=z0+1.5*Math.sin(Math.PI*Math.min(1,s))**0.7*ss(0.1,1.2,dh)*ss(1,0.92,s);if(isFlac(x,y))z+=0.35*Math.min(1,(y-foldY(x))/0.3)*ss(1,0.9,s);}
-  else if(state.cond==='ome')z=z0-0.45*(1-s*s)*ss(1.0,0.9,s);
+  else if(state.cond==='ome')z=z0-0.45*(1-s*s)*ss(1.0,0.9,s)+0.6*foldRidge(x,y);
   else if(state.cond==='tsclerosis')z=z0+0.05*plaque(x,y);
-  else if(state.cond==='ret_general'){w=1-s*s;z=z0-1.0*w*ss(1.0,0.9,s);}
+  else if(state.cond==='ret_general'){w=1-s*s;z=z0-1.0*w*ss(1.0,0.9,s)+1.3*foldRidge(x,y);} // the folds stand out as the drum tents over the lateral process
   else if(state.cond==='ret_ps'){const sc=g===4?1.25:1,q=((x+1.7)/(2.1*sc))**2+((y-1.6)/(1.9*sc))**2;
     if(q<1&&!isFlac(x,y)){w=(Math.cos(Math.PI*Math.sqrt(q))*0.5+0.5)*ss(0.12,0.75,segDist(x,y,U.x,U.y,LP.x,LP.y))*ss(0.99,0.85,s);
       const d=[0.6,1.7,4,5][g-1];z=Math.max(z0-d*w,Math.min(z0,wallZ(x,y)+(g===4?0.06:0.22)));}}
   else if(state.cond==='ret_attic'){if(isFlac(x,y)){w=Math.min(1,(y-foldY(x))/0.3)*Math.min(1,Math.max(0,(0.995-s)/0.08));z=z0-[0.5,1.3,2.2,3.0][g-1]*w;}}
-  return{z:handleLift(x,y,z),w};
+  return{z:handleFollow(x,y,z),w};
 }
 
-const NS=60,NT=200;
+const NS=90,NT=260;
 const tmGeo=new THREE.BufferGeometry();
 const tmV=[];
 {
@@ -467,10 +472,10 @@ const tmV=[];
     tmV.push({x,y,s,flac:isFlac(x,y),quad:quadOf(x,y),dl:Math.hypot(x-LP.x,y-LP.y),du:Math.hypot(x-U.x,y-U.y),dh:segDist(x,y,U.x,U.y,LP.x,LP.y),fold:nearFold(x,y),cone:inCone(x,y),rw:0});}}
   for(let i=0;i<NS;i++)for(let j=0;j<NT;j++){const a=i*NT+j,b=i*NT+(j+1)%NT,c=(i+1)*NT+j,d=(i+1)*NT+(j+1)%NT;idx.push(a,c,b,b,c,d);}
   tmGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));tmGeo.setIndex(idx);tmGeo.computeVertexNormals();
-  tmGeo.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(pos.length),3));
+  tmGeo.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(pos.length/3*4).fill(1),4)); // rgba: the drum is thinner (more see-through) over the lateral process
 }
 function quadOf(x,y){const px=x-U.x,py=y-U.y,sup=px*H.x+py*H.y>0,ant=H.x*py-H.y*px<0;return ant?(sup?'q_as':'q_ai'):(sup?'q_ps':'q_pi');}
-function inCone(x,y){const s=sOf(x,y);if(s<0.1||s>0.88)return false;let a=Math.atan2(y-U.y,x-U.x)-CL;a=Math.atan2(Math.sin(a),Math.cos(a));return Math.abs(a)<0.06+0.2*s;}
+function inCone(x,y){const s=sOf(x,y);if(s<0.05||s>0.88)return false;let a=Math.atan2(y-U.y,x-U.x)-CL;a=Math.atan2(Math.sin(a),Math.cos(a));return Math.abs(a)<0.06+0.2*s;}
 function nearFold(x,y){return x>SP.x+0.3&&x<SA.x-0.3&&Math.abs(y-foldY(x))<0.16;}
 function regionAt(x,y,cone){
   if(Math.hypot(x-LP.x,y-LP.y)<0.4)return'lateral_process';
@@ -490,6 +495,7 @@ tmV.forEach((v,k)=>{
   let c=[0.72,0.72,0.70];const r=Math.max(0,(v.s-0.82)/0.18);c=c.map((q,i)=>q*(1-r)+[0.64,0.60,0.58][i]*r);
   if(v.flac)c=[0.80,0.63,0.58];
   if(v.dh<0.32){const w=1-v.dh/0.32;c=c.map((q,i)=>q*(1-w)+[0.95,0.92,0.84][i]*w);}
+  {const r=foldRidge(v.x,v.y)/0.11;if(r>0.02){const w=0.8*Math.min(1,1.3*r);c=c.map((q,i)=>q*(1-w)+[0.96,0.95,0.91][i]*w);}}
   if(v.dl<0.45)c=[0.98,0.96,0.90];
   const n=(rnd(k)-0.5)*0.03;tmNat.push(c.map(q=>q+n));
   let g=v.flac?REGC.pars_flaccida:REGC[v.quad];
@@ -521,7 +527,7 @@ function paintTM(){
   const tint=state.cond==='ret_ps'?[0.35,0.5,0.75,0.9][state.grade-1]:state.cond==='ret_attic'?0.4:state.cond==='ret_general'?0.12:0;
   tmV.forEach((v,k)=>{let c=base[k];if(tint&&!state.regions&&v.rw>0){const ao=1-0.55*4*v.rw*(1-v.rw)*Math.min(1,tint*1.4);c=c.map((q,i)=>(q*(1-v.rw*tint)+[0.84,0.5,0.48][i]*v.rw*tint)*ao);}
     if(!state.regions)c=condTint(v,c);
-    if(hi){c=tmMatch(v,hi)?c.map((q,i)=>q*0.35+ACC[i]*0.65):c.map(q=>q*0.55);}arr[k*3]=c[0];arr[k*3+1]=c[1];arr[k*3+2]=c[2];});
+    if(hi){const mw=hi==='malleolar_folds'?Math.min(1,2*foldRidge(v.x,v.y)/0.11):tmMatch(v,hi)?1:0;c=c.map((q,i)=>q*0.55*(1-mw)+(q*0.35+ACC[i]*0.65)*mw);}arr[k*4]=c[0];arr[k*4+1]=c[1];arr[k*4+2]=c[2];arr[k*4+3]=state.regions||hi?1:1-0.65*Math.exp(-v.dl*v.dl/0.1);});
   tmGeo.attributes.color.needsUpdate=true;
 }
 const tmMat=holeify(new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:0.8,roughness:0.32,metalness:0,side:THREE.DoubleSide,depthWrite:false}));
@@ -531,7 +537,7 @@ const tmMesh=tag(new THREE.Mesh(tmGeo,tmMat),'tm');tmMesh.userData.hole=true;mem
 let coneMesh;
 {
   const pos=[],idx=[],m=26,n=8;
-  for(let i=0;i<=m;i++){const s=0.1+0.78*i/m,hw=0.06+0.2*s;for(let j=0;j<=n;j++){const a=CL+(j/n-0.5)*2*hw,dx=Math.cos(a),dy=Math.sin(a),L=rayLen(dx,dy),x=U.x+dx*L*s,y=U.y+dy*L*s;pos.push(x,y,surfZ(x,y)+0.03);}}
+  for(let i=0;i<=m;i++){const s=0.05+0.83*i/m,hw=0.04+0.21*s;for(let j=0;j<=n;j++){const a=CL+(j/n-0.5)*2*hw,dx=Math.cos(a),dy=Math.sin(a),L=rayLen(dx,dy),x=U.x+dx*L*s,y=U.y+dy*L*s;pos.push(x,y,surfZ(x,y)+0.03);}}
   for(let i=0;i<m;i++)for(let j=0;j<n;j++){const a=i*(n+1)+j;idx.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
   coneMesh=tag(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false,toneMapped:false})),'cone_of_light');
@@ -555,15 +561,12 @@ const bone=(c=0xeadcc0)=>new THREE.MeshPhysicalMaterial({color:c,roughness:0.42,
 let foldMeshes=[];
 function buildFolds(){
   foldMeshes.forEach(m=>{membrane.remove(m);m.geometry.dispose();const i=pickables.indexOf(m);if(i>=0)pickables.splice(i,1);});objs.malleolar_folds=[];foldMeshes=[];
-  // one continuous ridge from the posterior to the anterior tympanic spine: it fades into the annulus at each end,
-  // and is thickest where it rises out of the lateral process (it dips into the process rather than butting against it)
-  const x0=SP.x+0.12,x1=SA.x-0.12,pts=[];for(let k=0;k<=40;k++){const x=x0+(x1-x0)*k/40,y=foldY(x),dl=Math.hypot(x-LP.x,y-LP.y);pts.push([x,y,condZ(x,y).z+0.015-0.2*Math.exp(-dl*dl/0.06)]);}
-  const fm=holeify(std(0xece6da,{transparent:true,opacity:0.8}));
-  {const m=tag(prof(pts,(s,L)=>0.012+0.06*ss(0,1.6,s)*ss(0,1.6,L-s),fm,120,12),'malleolar_folds');m.userData.hole=true;setHole(m.geometry,(x,y)=>holeSD(x,y));membrane.add(m);foldMeshes.push(m);}
+  // the folds are now a ridge in the drum surface itself (foldRidge), picked and highlighted through the drum
 }
 // annulus
-const annulus=(()=>{const pts=[];for(let k=0;k<=90;k++){const th=NP+k/90*(2*Math.PI-(NP-NA));pts.push([A*1.02*Math.cos(th),B*1.02*Math.sin(th),0.05]);}
-  const m=tag(tube(pts,0.3,holeify(std(0xe2dbcc,{roughness:0.6})),180),'annulus');m.userData.hole=true;membrane.add(m);return m;})();
+// annulus: seated in the tympanic sulcus just outside the drum's edge (partly buried in the canal wall), tapering away into each tympanic spine
+const annulus=(()=>{const pts=[];for(let k=0;k<=90;k++){const th=NP+k/90*(2*Math.PI-(NP-NA));pts.push([A*1.035*Math.cos(th),B*1.035*Math.sin(th),-0.1]);}
+  const m=tag(prof(pts,(s,L)=>0.2*ss(0,1.4,s)*ss(0,1.4,L-s),holeify(std(0xece8e0,{roughness:0.5})),240,14),'annulus');m.userData.hole=true;membrane.add(m);return m;})();
 // layers
 const layerMats={epidermis:std(0xd9cbbd,{transparent:true,opacity:0.5,side:THREE.DoubleSide,depthWrite:false}),lamina_propria:std(0xf1ece0,{transparent:true,opacity:0.25,side:THREE.DoubleSide,depthWrite:false}),mucosa:std(0xe39b96,{transparent:true,opacity:0.55,side:THREE.DoubleSide,depthWrite:false})};
 const layerMeshes={};
@@ -581,7 +584,7 @@ const fibres=[];
 
 /* ---------------- ossicles, tendons, nerves, ligaments (TM frame) ---------------- */
 const malleusPivot=V3(0.25,MPIV.y,MPIV.z);
-const malleusGroup=new THREE.Group();malleusGroup.position.copy(malleusPivot);ossGroup.add(malleusGroup);
+const malleusGroup=new THREE.Group();malleusGroup.position.copy(malleusPivot);malleusGroup.updateMatrix();malleusGroup.matrixAutoUpdate=false;ossGroup.add(malleusGroup);
 const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar(-1);malleusGroup.add(mInner);
 {
   const mm=bone(),man=bone(),lpm=bone(0xf6efe0);
@@ -590,10 +593,14 @@ const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar
   const JM=hp[0],NECK=[JM,[0.42,3.45,-0.6],[0.38,3.9,-1.0],[0.3,4.6,-1.6],[0.27,5.3,-1.95]];
   // the handle runs on up into the neck, and the neck starts down inside the handle, so the bend at the lateral process has no seam
   mInner.add(tag(prof([[0.43,3.35,JM[2]-0.5],...hp],(s,L)=>hr(Math.max(0,s-0.35)/(L-0.35)),man,50,16),'manubrium'));
-  mInner.add(tag(blob([U.x,U.y,surfZ(U.x,U.y)-0.25],0.26,[1.25,1,0.75],man),'manubrium')); // spatulate tip at the umbo
+  { // spatulate tip of the handle: a flat oval plate whose outer face follows the drum exactly (the drum is attached across it at the umbo)
+    const R=[0.32,0.27],T=0.2,g=new THREE.SphereGeometry(1,40,24),q=g.attributes.position;
+    for(let k=0;k<q.count;k++){const ux=q.getX(k),uy=q.getY(k),uz=q.getZ(k),x=U.x+R[0]*ux,y=U.y+R[1]*uy,top=surfZ(x,y)-0.012,r=Math.hypot(ux,uy);
+      q.setXYZ(k,x,y,uz>=0?top-T*(1-Math.sqrt(Math.max(0,1-r*r)))*0.35:top-T*(0.35+0.65*(-uz)));}
+    g.computeVertexNormals();mInner.add(tag(new THREE.Mesh(g,man),'manubrium'));}
   mInner.add(part(tag(prof([hp[1],...NECK],(s,L)=>0.25+0.09*ss(0.4,1.3,s)+0.1*ss(1.3,L*0.7,s)+0.15*ss(L*0.7,L,s),mm,50,16),'malleus'),'malleus_neck'));
   // lateral process: a low knob on the lateral side of the bend, just under the drum (which bulges over it)
-  {const R=[0.32,0.27,0.24];mInner.add(tag(blob([LP.x,LP.y-0.05,fitZ(LP.x,LP.y-0.05,...R,0.12)],1,R,lpm),'lateral_process'));}
+  {const R=[0.4,0.33,0.3];mInner.add(tag(blob([LP.x,LP.y,fitZ(LP.x,LP.y,...R,0.03)],1,R,lpm),'lateral_process'));}
   mInner.add(part(tag(prof([[0.4,3.9,-1.0],[1.1,4.05,-1.1],[1.8,4.1,-1.25]],(s,L)=>(0.16-0.08*s/L)*capOut(s,L,0.08),mm,24,12),'malleus'),'anterior_process'));
   // incudomalleolar joint: a saddle-shaped surface between the malleus head (in front) and incus body (behind), with a thin joint space;
   // each bone is a reshaped sphere trimmed against that surface, and the trimmed facet is tinted as articular cartilage
@@ -624,8 +631,9 @@ const mInner=new THREE.Group();mInner.position.copy(malleusPivot).multiplyScalar
   const isj=bone(0xe6d8ba);
   ossGroup.add(part(tag(prof([[-1.73,2.1,-1.97],[-1.76,1.78,-1.93],[-1.79,1.53,-2.12],[-1.8,1.45,-2.36]],(s,L)=>(0.1+0.09*(1-ss(0.2,0.45,s))+0.1*ss(L-0.16,L-0.04,s))*capOut(s,L,0.04),isj,50,16),'is_joint'),'lenticular'));
   // incudostapedial joint: a thin joint space wrapped in a capsule, between the lenticular knob and the cupped head of the stapes
-  const cap=new THREE.Mesh(new THREE.TorusGeometry(0.205,0.05,12,36),new THREE.MeshPhysicalMaterial({color:0xf0dcd4,transparent:true,opacity:0.7,roughness:0.4,clearcoat:0.4}));
-  cap.position.set(-1.805,1.45,-2.405);ossGroup.add(tag(cap,'is_joint'));
+  // joint capsule: a thin, smooth translucent sleeve over the joint space, its ends tucked into the lenticular knob and the stapes head
+  ossGroup.add(tag(prof([[-1.8,1.45,-2.27],[-1.805,1.451,-2.405],[-1.81,1.452,-2.54]],(s,L)=>0.185+0.07*Math.sin(Math.PI*s/L),
+    new THREE.MeshPhysicalMaterial({color:0xf3e4dc,transparent:true,opacity:0.55,roughness:0.35,clearcoat:0.5,depthWrite:false}),24,24),'is_joint'));
   const sm=bone(0xf0e6cc);const fpz=wallZ(-1.9,1.5)+0.12;
   ossGroup.add(part(tag(prof([[-1.835,1.455,-2.86],[-1.81,1.45,-2.45]],(s,L)=>(0.16+0.08*ss(0.05,L,s))*capIn(s,0.08)*capOut(s,L,0.04),sm,30,20),'stapes'),'stapes_head'));
   ossGroup.add(part(tag(taper([[-1.84,1.46,-2.75],[-1.05,1.5,-3.5],[-0.72,1.5,fpz]],0.12,0.09,sm,20),'stapes'),'anterior_crus'));
@@ -679,7 +687,7 @@ const cavGeo=new THREE.BufferGeometry(),cavV=[],cavBase=[];
     let x=CC.x+EX.x*sp(dx),y=CC.y+EX.y*sp(dy),z=CC.z+EX.z*sp(dz);
     const n=0.22*(Math.sin(1.7*x+0.9*y)+Math.sin(1.3*y-2.1*z)+Math.sin(2.3*z+1.1*x))/3;x+=n*dx;y+=n*dy;z+=n*dz;
     if(dy<-0.3){y+=0.35*Math.max(0,Math.sin(3.1*x)*Math.sin(2.7*z+1));const jb=Math.exp(-((x+1)**2+(z+2.8)**2)/2.2);y+=1.4*jb;}
-    const wz=wallZ(x,y);if(z<wz)z=wz;if(z>0.35)z=0.35;
+    const wz=wallZ(x,y);if(z<wz)z=wz;if(z>0.05)z=0.05; // the lateral face stays tucked behind the canal's join with the drum, so no bone shows in the sulcus
     pos.push(x,y,z);uv.push(th/(2*Math.PI),1-ph/Math.PI);
     const jb=dy<-0.3?Math.exp(-((x+1)**2+(z+2.8)**2)/2.2):0,zone=cavZone(x,y,z);cavV.push({x,y,z,zone});
     let c=[1,1,1];const pr=Math.exp(-((x-0.1)**2/6+(y+0.7)**2/5));if(z<-3.2)c=c.map(q=>q*(1+0.08*pr));
@@ -733,7 +741,7 @@ const canalGeo=new THREE.BufferGeometry();const canalV=[],canalBase=[];let canal
   const ringPt=(o,b)=>V3(o.x+o.rx*Math.cos(b),o.y+o.ry*Math.sin(b),o.z);
   for(const o of rings){for(let j=0;j<NJ;j++){const b=j/NJ*Math.PI*2,p=ringPt(o,b);pos.push(p.x,p.y,p.z);canalV.push({x:p.x,y:p.y,z:p.z,b,t:0,blend:false});}R++;}
   const last=rings[rings.length-1],NB=12;
-  for(let i=1;i<=NB;i++){const t=i/NB,e=t*t*(3-2*t);for(let j=0;j<NJ;j++){const b=j/NJ*Math.PI*2,p0=ringPt(last,b),p1=V3(A*1.07*Math.cos(b),B*1.07*Math.sin(b),0.1).applyMatrix4(tmGroup.matrix),p=p0.lerp(p1,e);pos.push(p.x,p.y,p.z);canalV.push({x:p.x,y:p.y,z:p.z,b,t,blend:true});}R++;}
+  for(let i=1;i<=NB;i++){const t=i/NB,e=t*t*(3-2*t);for(let j=0;j<NJ;j++){const b=j/NJ*Math.PI*2,p0=ringPt(last,b),nw=ss(NA-0.4,NA,b)*ss(NP+0.4,NP,b),rf=1.035-0.035*nw,p1=V3(A*rf*Math.cos(b),B*rf*Math.sin(b),0.04).applyMatrix4(tmGroup.matrix),p=p0.lerp(p1,e);pos.push(p.x,p.y,p.z);canalV.push({x:p.x,y:p.y,z:p.z,b,t,blend:true});}R++;}
   for(let i=0;i<R-1;i++)for(let j=0;j<NJ;j++){const a=i*NJ+j,b=i*NJ+(j+1)%NJ,c=(i+1)*NJ+j,d=(i+1)*NJ+(j+1)%NJ;idx.push(a,b,c,b,d,c);}
   canalGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));canalGeo.setIndex(idx);canalGeo.computeVertexNormals();canalPos0=Float32Array.from(pos);
   canalV.forEach((v,k)=>{const w=Math.min(1,Math.max(0,(v.z-16.5)/1.5));let c=[0.9*(1-w)+0.79*w,0.70*(1-w)+0.54*w,0.64*(1-w)+0.44*w];
@@ -789,7 +797,7 @@ function applyCondition(){
   setHole(tmGeo,(x,y)=>holeSD(x,y));setHole(annulus.geometry,(x,y)=>holeSD(x,y));setHole(cavGeo,cavHole);
   for(const l of fibres){const{xy,dz}=l.userData,a=l.geometry.attributes.position;for(let i=0;i<xy.length/2;i++){const x=xy[i*2],y=xy[i*2+1];a.setXYZ(i,x,y,condZ(x,y).z+dz);}a.needsUpdate=true;setHole(l.geometry,(x,y)=>holeSD(x,y));}
   buildFolds();erodeScutum();
-  malleusGroup.rotation.x=MROT[state.cond]||0;
+  {const k=Math.tan(MROT[state.cond]||0);malleusGroup.matrix.set(1,0,0,malleusPivot.x, 0,1,0,malleusPivot.y, 0,k,1,malleusPivot.z, 0,0,0,1);malleusGroup.matrixWorldNeedsUpdate=true;}
   keratin.clear();for(const m of condPick)m.parent&&m.parent.remove(m);condPick.length=0;pulse.length=0;
   root.updateMatrixWorld(true);{const L=fluidLevel(),m=tmGroup.matrixWorld;tmV.forEach((v,k)=>{v.fl=wp.set(v.x,v.y,p.getZ(k)).applyMatrix4(m).y<L;});}
   buildFluid();
