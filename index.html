@@ -167,11 +167,11 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
       </div>
       <h3 style="margin-top:16px">Labels</h3>
       <div class="toggles">
-        <label class="tg" title="Landmarks on the drum, and what you can see through it"><input type="checkbox" id="t-lbDrum" checked>Eardrum</label>
-        <label class="tg" title="Promontory, windows, jugular dome, attic, aditus, Eustachian tube, cochleariform process, pyramidal eminence"><input type="checkbox" id="t-lbMe" checked>Middle-ear landmarks</label>
-        <label class="tg" title="Ossicles, muscles and tendons, ligaments, and the chorda tympani and facial nerve"><input type="checkbox" id="t-lbOss" checked>Ossicles, tendons, ligaments &amp; nerves</label>
+        <label class="tg" title="Landmarks on the drum, and what you can see through it"><input type="checkbox" id="t-lbDrum">Eardrum</label>
+        <label class="tg" title="Promontory, windows, jugular dome, attic, aditus, Eustachian tube, cochleariform process, pyramidal eminence"><input type="checkbox" id="t-lbMe">Middle-ear landmarks</label>
+        <label class="tg" title="Ossicles, muscles and tendons, ligaments, and the chorda tympani and facial nerve"><input type="checkbox" id="t-lbOss">Ossicles, tendons, ligaments &amp; nerves</label>
         <label class="tg" title="Heads, necks, processes, crura and footplate"><input type="checkbox" id="t-ossd">Ossicle detail</label>
-        <label class="tg"><input type="checkbox" id="t-lbCanal" checked>Ear canal</label>
+        <label class="tg"><input type="checkbox" id="t-lbCanal">Ear canal</label>
       </div>
       <p class="note" style="margin-top:8px">Hover over any part, or any underlined name in the notes, to see what it is.</p>
       <div class="rng"><label for="r-op">Drum opacity</label><input type="range" id="r-op" min="0.15" max="1" step="0.01" value="0.8"><output id="o-op">80%</output></div>
@@ -337,7 +337,7 @@ function part(m,id){m.material=m.material.clone();m.userData.part=id;(objs[id]=o
 const cut=new THREE.Plane(V3(-1,0,0),0);
 const cavLocal=new THREE.Plane(V3(-0.7071,0,-0.7071),0.6),cavCut=new THREE.Plane();
 const atticLocal=new THREE.Plane(V3(0,-0.6,-0.8),3.2),atticCut=new THREE.Plane(); // opens the lateral attic wall (scutum) so the malleus head shows
-const state={ear:1,view:'overview',lbDrum:true,lbMe:true,lbOss:true,lbCanal:true,hover:null,regions:false,layers:false,canal:true,cut:true,oss:true,ossd:false,walls:true,sel:null,gap:1.1,cond:'normal',grade:2};
+const state={ear:1,view:'overview',lbDrum:false,lbMe:false,lbOss:false,lbCanal:false,hover:null,regions:false,layers:false,canal:true,cut:true,oss:true,ossd:false,walls:true,sel:null,gap:1.1,cond:'normal',grade:2};
 
 /* textures */
 function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;}
@@ -1111,7 +1111,7 @@ function setView(v){
   scopeEl.hidden=v!=='scope';
   controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI;controls.minDistance=4;controls.maxDistance=90;
   hemi.intensity=1.0;key.intensity=1.6;fill.intensity=0.5;scopeLight.intensity=0;meLight.intensity=0.9;
-  if(v==='overview'){state.cut=true;state.walls=true;state.canal=true;camera.fov=38;camera.position.set(state.ear*19,-3,29);controls.target.set(0,0.5,2);}
+  if(v==='overview'){state.cut=true;state.walls=true;state.canal=true;camera.fov=38;camera.position.set(state.ear*10.46,1.31,33.5);controls.target.set(0,0.5,2);}
   if(v==='scope'){state.cut=false;state.walls=true;state.canal=true;camera.fov=26;camera.position.set(0,0.3,26);controls.target.set(0,0,0);
     controls.minAzimuthAngle=-0.3;controls.maxAzimuthAngle=0.3;controls.minPolarAngle=Math.PI/2-0.25;controls.maxPolarAngle=Math.PI/2+0.25;controls.minDistance=9;controls.maxDistance=29;
     hemi.intensity=0.3;key.intensity=0;fill.intensity=0;scopeLight.intensity=2;meLight.intensity=0.35;}
