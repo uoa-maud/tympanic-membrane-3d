@@ -605,11 +605,15 @@ function paintTM(){
   const tint=state.cond==='ret_ps'?[0.35,0.5,0.75,0.9][state.grade-1]:state.cond==='ret_attic'?0.4:state.cond==='ret_general'?0.12:0;
   tmV.forEach((v,k)=>{let c=base[k];if(tint&&!state.regions&&v.rw>0){const ao=1-0.55*4*v.rw*(1-v.rw)*Math.min(1,tint*1.4);c=c.map((q,i)=>(q*(1-v.rw*tint)+[0.84,0.5,0.48][i]*v.rw*tint)*ao);}
     if(!state.regions)c=condTint(v,c);
-    if(hi){const mw=hi==='malleolar_folds'?Math.min(1,2*foldRidge(v.x,v.y)/0.11):tmMatch(v,hi)?1:0;c=c.map((q,i)=>q*0.55*(1-mw)+(q*0.35+ACC[i]*0.65)*mw);}arr[k*4]=c[0];arr[k*4+1]=c[1];arr[k*4+2]=c[2];arr[k*4+3]=state.regions||hi?1:1-0.65*Math.exp(-v.dl*v.dl/0.1);});
+    if(hi){const fw=v.x>SP.x&&v.x<SA.x?ss(-0.12,0.12,foldY(v.x)-v.y):1; // 1 below the folds (pars tensa), 0 above (pars flaccida), soft across the fold line
+      const mw=hi==='malleolar_folds'?Math.min(1,2*foldRidge(v.x,v.y)/0.11):hi==='pars_flaccida'?(1-fw)*(v.s<0.985?1:0):/^q_/.test(hi)?(v.quad===hi?fw:0):hi==='pars_tensa'?fw*(v.s<0.97?1:0):tmMatch(v,hi)?1:0;c=c.map((q,i)=>q*0.55*(1-mw)+(q*0.35+ACC[i]*0.65)*mw);}arr[k*4]=c[0];arr[k*4+1]=c[1];arr[k*4+2]=c[2];arr[k*4+3]=state.regions||hi?1:1-0.65*Math.exp(-v.dl*v.dl/0.1);});
   tmGeo.attributes.color.needsUpdate=true;
 }
 const tmMat=holeify(new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:0.8,roughness:0.32,metalness:0,side:THREE.DoubleSide,depthWrite:false}));
 const tmMesh=tag(new THREE.Mesh(tmGeo,tmMat),'tm');tmMesh.userData.hole=true;membrane.add(tmMesh);
+// the drum writes no depth (it is see-through), so it must draw after every see-through part of the middle ear behind it
+// (otherwise, depending on the viewing angle, e.g. the incudostapedial joint capsule draws over it); things lying on the drum draw after it
+const RO_DRUM=10;tmMesh.renderOrder=RO_DRUM;
 
 // cone of light
 let coneMesh;
@@ -618,8 +622,8 @@ let coneMesh;
   for(let i=0;i<=m;i++){const s=0.05+0.83*i/m,hw=0.04+0.21*s;for(let j=0;j<=n;j++){const a=CL+(j/n-0.5)*2*hw,dx=Math.cos(a),dy=Math.sin(a),L=rayLen(dx,dy),x=U.x+dx*L*s,y=U.y+dy*L*s;pos.push(x,y,surfZ(x,y)+0.03);}}
   for(let i=0;i<m;i++)for(let j=0;j<n;j++){const a=i*(n+1)+j;idx.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
-  coneMesh=tag(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false,toneMapped:false})),'cone_of_light');
-  membrane.add(coneMesh);
+  coneMesh=tag(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.6,side:THREE.DoubleSide,depthWrite:false,toneMapped:false})),'cone_of_light'); // drawn over the drum, so a little softer
+  coneMesh.renderOrder=RO_DRUM+3;membrane.add(coneMesh);
 }
 // helpers
 function curve(pts){return new THREE.CatmullRomCurve3(pts.map(p=>V3(p[0],p[1],p[2])));}
@@ -648,7 +652,7 @@ const annulus=(()=>{const pts=[];for(let k=0;k<=90;k++){const th=NP+k/90*(2*Math
 // layers
 const layerMats={epidermis:std(0xd9cbbd,{transparent:true,opacity:0.5,side:THREE.DoubleSide,depthWrite:false}),lamina_propria:std(0xf1ece0,{transparent:true,opacity:0.25,side:THREE.DoubleSide,depthWrite:false}),mucosa:std(0xe39b96,{transparent:true,opacity:0.55,side:THREE.DoubleSide,depthWrite:false})};
 const layerMeshes={};
-for(const k in layerMats){layerMeshes[k]=tag(new THREE.Mesh(tmGeo,holeify(layerMats[k])),k);layerMeshes[k].userData.hole=true;layerGroup.add(layerMeshes[k]);}
+for(const k in layerMats){layerMeshes[k]=tag(new THREE.Mesh(tmGeo,holeify(layerMats[k])),k);layerMeshes[k].userData.hole=true;layerMeshes[k].renderOrder=RO_DRUM;layerGroup.add(layerMeshes[k]);}
 const fibres=[];
 {
   const rad=[],circ=[],loose=[];
@@ -941,14 +945,14 @@ function applyCondition(){
       pos.push(x,y,condZ(x,y).z+0.03+0.05*a);col.push(1.0*t,0.98*t,0.92*t,0.95*a**0.8);}return id[k];};
     for(let i=0;i<N;i++)for(let j=0;j<N;j++){const k=i*(N+1)+j;if(P[k]+P[k+1]+P[k+N+1]+P[k+N+2]<0.01)continue;const a=vid(i,j),b=vid(i+1,j),c=vid(i,j+1),d=vid(i+1,j+1);idx.push(a,b,c,b,d,c);}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,4));g.setIndex(idx);g.computeVertexNormals();
-    const m=condMesh(new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,roughness:0.95,side:THREE.DoubleSide,depthWrite:false})));m.renderOrder=2;
+    const m=condMesh(new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,roughness:0.95,side:THREE.DoubleSide,depthWrite:false})));m.renderOrder=RO_DRUM+2;
   }
   { // drum vessels: branching trees that fork repeatedly, getting finer and fanning out towards the edge.
     // Normal drum: a faint vascular strip down beside the handle with a few fine twigs from the rim. AOM: the same, injected, plus many radial vessels from the rim.
     const aom=C==='aom',vm=aom?std(0x9a1a1e,{transparent:true,opacity:0.55,roughness:0.4}):std(0xb85a56,{transparent:true,opacity:0.16,roughness:0.5,depthWrite:false});
     const id=aom?'cond':'vascular_strip',on=(x,y)=>[x,y,condZ(x,y).z+0.025];if(!aom)objs.vascular_strip=[];let seed=aom?500:100;const R=()=>rnd(seed++*1.37+0.11);
     const emit=(pts,r0,r1)=>{let run=[];const flush=()=>{if(run.length>3){const n=run.length,m=prof(run.map(p=>on(p[0],p[1])),(s,L)=>r0+(r1-r0)*s/L,vm,Math.max(10,n*2),6);
-        m.userData.id=id;m.renderOrder=1;condPick.push(m);if(!aom)objs.vascular_strip.push(m);patho.add(m);}run=[];};
+        m.userData.id=id;m.renderOrder=RO_DRUM+1;condPick.push(m);if(!aom)objs.vascular_strip.push(m);patho.add(m);}run=[];};
       for(const p of pts){if(holeSD(p[0],p[1])>0.08&&sOf(p[0],p[1])<0.985)run.push(p);else flush();}flush();};
     // grow one vessel from (x,y) heading a, wandering slightly; it sheds side branches that bend outwards (towards the rim) and are thinner
     const grow=(x,y,a,len,r,depth,out)=>{const pts=[[x,y]],st=0.07,n=Math.max(3,Math.round(len/st));let nextB=0.25+0.35*R();
