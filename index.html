@@ -169,9 +169,8 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
       <div class="toggles">
         <label class="tg" title="Landmarks on the drum, and what you can see through it"><input type="checkbox" id="t-lbDrum" checked>Eardrum</label>
         <label class="tg" title="Promontory, windows, jugular dome, attic, aditus, Eustachian tube, cochleariform process, pyramidal eminence"><input type="checkbox" id="t-lbMe" checked>Middle-ear landmarks</label>
-        <label class="tg"><input type="checkbox" id="t-lbOss" checked>Ossicles, tendons &amp; ligaments</label>
+        <label class="tg" title="Ossicles, muscles and tendons, ligaments, and the chorda tympani and facial nerve"><input type="checkbox" id="t-lbOss" checked>Ossicles, tendons, ligaments &amp; nerves</label>
         <label class="tg" title="Heads, necks, processes, crura and footplate"><input type="checkbox" id="t-ossd">Ossicle detail</label>
-        <label class="tg"><input type="checkbox" id="t-lbNerve" checked>Nerves</label>
         <label class="tg"><input type="checkbox" id="t-lbCanal" checked>Ear canal</label>
       </div>
       <p class="note" style="margin-top:8px">Hover over any part, or any underlined name in the notes, to see what it is.</p>
@@ -338,7 +337,7 @@ function part(m,id){m.material=m.material.clone();m.userData.part=id;(objs[id]=o
 const cut=new THREE.Plane(V3(-1,0,0),0);
 const cavLocal=new THREE.Plane(V3(-0.7071,0,-0.7071),0.6),cavCut=new THREE.Plane();
 const atticLocal=new THREE.Plane(V3(0,-0.6,-0.8),3.2),atticCut=new THREE.Plane(); // opens the lateral attic wall (scutum) so the malleus head shows
-const state={ear:1,view:'overview',lbDrum:true,lbMe:true,lbOss:true,lbNerve:true,lbCanal:true,hover:null,regions:false,layers:false,canal:true,cut:true,oss:true,ossd:false,walls:true,sel:null,gap:1.1,cond:'normal',grade:2};
+const state={ear:1,view:'overview',lbDrum:true,lbMe:true,lbOss:true,lbCanal:true,hover:null,regions:false,layers:false,canal:true,cut:true,oss:true,ossd:false,walls:true,sel:null,gap:1.1,cond:'normal',grade:2};
 
 /* textures */
 function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;}
@@ -969,8 +968,8 @@ const labelBox=$('#labels');
 for(const L of LABELS){const b=document.createElement('button');b.className='lab'+(L.cls?' '+L.cls:'');b.textContent=L.l;b.addEventListener('click',()=>L.id==='cond'?showInfo(state.cond):select(L.id));labelBox.appendChild(b);L.el=b;}
 
 /* ---------------- UI ---------------- */
-const TOGGLES=['regions','layers','canal','cut','oss','walls','lbDrum','lbMe','lbOss','ossd','lbNerve','lbCanal'];
-const LABEL_KEY={drum:'lbDrum',me:'lbMe',oss:'lbOss',ossd:'ossd',nerve:'lbNerve',canal:'lbCanal'};
+const TOGGLES=['regions','layers','canal','cut','oss','walls','lbDrum','lbMe','lbOss','ossd','lbCanal'];
+const LABEL_KEY={drum:'lbDrum',me:'lbMe',oss:'lbOss',ossd:'ossd',nerve:'lbOss',canal:'lbCanal'};
 const groupVis={tm:()=>true,layers:()=>state.layers,oss:()=>state.oss,ossd:()=>state.oss&&state.ossd,walls:()=>state.walls,canal:()=>state.canal,cond:()=>state.cond!=='normal',cone:coneOn};
 function applyVis(){
   canalGroup.visible=state.canal;ossGroup.visible=state.oss;wallsGroup.visible=state.walls;
@@ -1168,7 +1167,7 @@ function restore(hash){
   state.sel=null;clearHi();applyCondition();
   setView(VIEWS.includes(p.get('view'))?p.get('view'):'overview');
   if(p.has('show')){const on=p.get('show').split(',');for(const k of SHOW)state[k]=on.includes(k);
-    if(on.includes('labels')&&!on.some(k=>k.startsWith('lb')))for(const k of['lbDrum','lbMe','lbOss','lbNerve','lbCanal'])state[k]=true;} // links made before label groups
+    if(on.includes('labels')&&!on.some(k=>k.startsWith('lb')))for(const k of['lbDrum','lbMe','lbOss','lbCanal'])state[k]=true;} // links made before label groups
   applyVis();
   const cam=(p.get('cam')||'').split(',').map(Number);
   if(cam.length===6&&cam.every(Number.isFinite)){camera.position.set(cam[0],cam[1],cam[2]);controls.target.set(cam[3],cam[4],cam[5]);controls.update();}
